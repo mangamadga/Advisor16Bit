@@ -677,10 +677,15 @@
 
     function handleSceneImgError(sceneKey, imgEl, fallbackId) {
       const asset = SCENE_ASSETS[sceneKey];
-      const triedJpeg = imgEl && imgEl.dataset && imgEl.dataset.triedJpeg === '1';
+      const step = Number((imgEl && imgEl.dataset && imgEl.dataset.extStep) || 0);
 
-      if (asset && asset.base && !triedJpeg) {
-        imgEl.dataset.triedJpeg = '1';
+      if (asset && asset.base && step === 0) {
+        imgEl.dataset.extStep = '1';
+        imgEl.src = `${asset.base}.jpg`;
+        return;
+      }
+      if (asset && asset.base && step === 1) {
+        imgEl.dataset.extStep = '2';
         imgEl.src = `${asset.base}.jpeg`;
         return;
       }
@@ -693,7 +698,7 @@
 
     function renderSceneStage({ sceneKey, hotspotsHtml = '' }) {
       const asset = SCENE_ASSETS[sceneKey] || { base: '', icon: '🖼️', title: sceneKey };
-      const primarySrc = asset.base ? `${asset.base}.jpg` : '';
+      const primarySrc = asset.base ? `${asset.base}.jpg.jpeg` : '';
       const fallbackId = `fb-${sceneKey}`;
       const isBroken = !primarySrc || brokenImages.has(sceneKey);
 
@@ -702,7 +707,7 @@
           <img
             class="scene-img"
             src="${escapeHtml(primarySrc)}"
-            data-tried-jpeg="0"
+            data-ext-step="0"
             alt="${escapeHtml(asset.title)}"
             style="display:${isBroken ? 'none' : 'block'};"
             onload="this.style.display='block'; var fb=document.getElementById('${fallbackId}'); if(fb) fb.style.display='none';"
@@ -711,7 +716,7 @@
           <div id="${fallbackId}" class="scene-fallback-box" style="display:${isBroken ? 'flex' : 'none'};">
             <div class="scene-fallback-icon">${asset.icon}</div>
             <div class="scene-fallback-title">${escapeHtml(asset.title)}</div>
-            <div class="scene-fallback-path">รอไฟล์ภาพ: ${escapeHtml(asset.base)}.jpg หรือ .jpeg</div>
+            <div class="scene-fallback-path">รอไฟล์ภาพ: ${escapeHtml(asset.base)}.jpg.jpeg</div>
           </div>
           ${hotspotsHtml}
         </div>
@@ -1685,8 +1690,10 @@
       }
     }
 
-    // 5. FORTUNE PAVILION
+    // 5. FORTUNE PAVILION (1 TOKEN = 1 CARD, 2 OR 5 TOKENS = 3 CARDS)
     function renderFortune(vp) {
+      const cardCount = STATE.fortuneTier === 1 ? 1 : 3;
+
       vp.innerHTML = `
         <div class="section-banner">
           <span>🔮 สำนักหมอดู • รวม 3 ศาสตร์พยากรณ์</span>
@@ -1715,9 +1722,9 @@
             เลือกระดับความละเอียด:
           </div>
           <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
-            <button class="btn-rpg ${STATE.fortuneTier === 1 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(1)">1 🪙 สั้นกระชับ</button>
-            <button class="btn-rpg ${STATE.fortuneTier === 2 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(2)">2 🪙 เจาะจง</button>
-            <button class="btn-rpg ${STATE.fortuneTier === 5 ? 'btn-purple' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(5)">5 🪙 เชิงลึก Pro</button>
+            <button class="btn-rpg ${STATE.fortuneTier === 1 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(1)">1 🪙 1 ใบสั้น</button>
+            <button class="btn-rpg ${STATE.fortuneTier === 2 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(2)">2 🪙 3 ใบย่อ</button>
+            <button class="btn-rpg ${STATE.fortuneTier === 5 ? 'btn-purple' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(5)">5 🪙 3 ใบลึก</button>
           </div>
 
           <input type="text" id="fortuneQuestion" ${STATE.isBusy ? 'disabled' : ''} value="${escapeHtml(STATE.lastFortuneQuestion)}" placeholder="เรื่องที่อยากถาม (เช่น การงาน การเงิน การตัดสินใจ...)" />
@@ -1726,13 +1733,13 @@
             <div style="margin-top:8px;">
               ${!STATE.fortunePaid ? `
                 <button class="btn-rpg btn-purple" style="width:100%;" ${STATE.isBusy ? 'disabled' : ''} onclick="payAndDealTarot()">
-                  🪙 จ่าย ${STATE.fortuneTier} Token เพื่อสับไพ่คว่ำหน้า
+                  🪙 จ่าย ${STATE.fortuneTier} Token เพื่อเปิดไพ่ ${cardCount} ใบ
                 </button>
               ` : `
                 <div style="font-size:11.5px; color:#fde68a; margin-bottom:6px; text-align:center;">
-                  ✨ แตะที่ไพ่คว่ำหน้าทีละใบเพื่อ "ขูดเปิดไพ่" (${STATE.tarotCards.filter(c=>c.revealed).length}/3 ใบ)
+                  ✨ แตะที่ไพ่คว่ำหน้าเพื่อ "ขูดเปิดไพ่" (${STATE.tarotCards.filter(c=>c.revealed).length}/${STATE.tarotCards.length} ใบ)
                 </div>
-                <div class="scratch-grid">
+                <div class="scratch-grid" style="${STATE.tarotCards.length === 1 ? 'grid-template-columns:1fr; max-width:180px; margin:0 auto;' : ''}">
                   ${STATE.tarotCards.map((card, i) => `
                     <div class="tarot-slot ${card.revealed ? 'revealed' : ''}" onclick="scratchTarot(${i})">
                       ${card.revealed
@@ -1801,7 +1808,8 @@
       const qInput = document.getElementById('fortuneQuestion');
       STATE.lastFortuneQuestion = qInput ? qInput.value.trim() : 'ภาพรวมชีวิตช่วงนี้';
 
-      const shuffled = shuffleArray(TAROT_DECK).slice(0, 3);
+      const drawCount = STATE.fortuneTier === 1 ? 1 : 3;
+      const shuffled = shuffleArray(TAROT_DECK).slice(0, drawCount);
       STATE.tarotCards = shuffled.map(c => ({
         ...c,
         rev: Math.random() < 0.35,
@@ -1825,9 +1833,11 @@
 
         const q = STATE.lastFortuneQuestion || 'ภาพรวมชีวิตช่วงนี้';
         const cardsDesc = STATE.tarotCards.map((c, i) => `ใบที่ ${i+1}: ${c.name} (${c.rev ? 'กลับหัว' : 'ตั้งตรง'})`).join(', ');
-        const conciseRule = STATE.fortuneTier >= 5
-          ? 'ตอบละเอียดครบทุกใบพร้อมคำแนะนำเชิงลึก'
-          : 'ตอบสั้น กระชับ เข้าใจง่าย แค่ 2-3 บรรทัด ไม่ร่ายยาว (ถ้าผู้เล่นอยากรู้เพิ่มจะกดปุ่มขยายความเอง)';
+        const conciseRule = STATE.fortuneTier === 1
+          ? 'มีไพ่ 1 ใบ ให้ตอบสั้น กระชับ แค่ 2 บรรทัด ตรงประเด็น'
+          : STATE.fortuneTier >= 5
+          ? 'มีไพ่ 3 ใบ ให้ตอบละเอียดครบทุกใบพร้อมคำแนะนำเชิงลึก'
+          : 'มีไพ่ 3 ใบ ให้สรุปความหมายของทั้ง 3 ใบแบบสั้น กระชับ ใบละ 1 บรรทัด';
 
         const aiReply = await callAdvisorAI({
           roleName: 'มาดามลูน่า',
@@ -1838,16 +1848,20 @@
 
         if (aiReply) {
           STATE.fortuneResult = aiReply;
+        } else if (STATE.fortuneTier === 1) {
+          const lead = STATE.tarotCards[0];
+          STATE.fortuneResult =
+            `🌙 มาดามลูน่า (1 🪙 • ไพ่ 1 ใบ): ${lead.name} ${lead.rev ? '(กลับหัว)' : '(ตั้งตรง)'}\n` +
+            `• คำทำนาย: ${lead.meaning}`;
         } else if (STATE.fortuneTier >= 5) {
           STATE.fortuneResult =
-            `🌙 คำทำนายเชิงลึกจากมาดามลูน่า (5 🪙)\n` +
+            `🌙 คำทำนายเชิงลึกจากมาดามลูน่า (5 🪙 • ไพ่ 3 ใบ)\n` +
             STATE.tarotCards.map((c, i) => `• ใบที่ ${i+1} ${c.name} ${c.rev ? '(กลับหัว)' : '(ตั้งตรง)'}: ${c.meaning}`).join('\n') +
             `\n\nคำแนะนำ: วางจังหวะชีวิตให้เป็นขั้นเป็นตอน อย่าเร่งตัดสินใจในวันที่อารมณ์แกว่งครับ`;
         } else {
-          const lead = STATE.tarotCards[0];
           STATE.fortuneResult =
-            `🌙 มาดามลูน่า (${STATE.fortuneTier} 🪙): ไพ่หลัก ${lead.name} ${lead.rev ? '(กลับหัว)' : '(ตั้งตรง)'} บอกว่า "${lead.meaning}"\n` +
-            `• คำแนะนำสั้นๆ: ค่อยๆ เดินตามจังหวะตัวเอง อย่าเพิ่งกังวลล่วงหน้าเกินไป`;
+            `🌙 มาดามลูน่า (2 🪙 • ไพ่ 3 ใบ)\n` +
+            STATE.tarotCards.map((c, i) => `• ใบที่ ${i+1} ${c.name} ${c.rev ? '(กลับหัว)' : '(ตั้งตรง)'}: ${c.meaning}`).join('\n');
         }
         STATE.fortuneExpanded = STATE.fortuneTier >= 5;
         STATE.isBusy = false;
