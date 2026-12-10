@@ -1,0 +1,2091 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>เมืองแห่งการฮิวใจ • Pixel Advisor Town</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Prompt:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #090d16;
+      --bg-shell: #10192d;
+      --panel-dark: #1c2842;
+      --panel-card: #243354;
+      --panel-cream: #fef3c7;
+      --panel-cream-2: #fde68a;
+      --gold: #f59e0b;
+      --gold-bright: #fbbf24;
+      --ink-dark: #090d16;
+      --text-light: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-ink: #1f1a14;
+      --green: #22c55e;
+      --red: #ef4444;
+      --sky: #38bdf8;
+      --violet: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(245, 158, 11, 0.12), transparent 35%),
+        radial-gradient(circle at 80% 30%, rgba(56, 189, 248, 0.10), transparent 40%),
+        var(--bg-night);
+      color: var(--text-light);
+      font-family: 'Prompt', sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: linear-gradient(180deg, #15213d 0%, var(--bg-shell) 45%, #0b1222 100%);
+      border-left: 3px solid #334875;
+      border-right: 3px solid #334875;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    /* Retro Top HUD */
+    .top-hud {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: linear-gradient(180deg, #131e36 0%, #0a101d 100%);
+      border-bottom: 3px solid var(--gold);
+      box-shadow: 0 4px 0 var(--ink-dark);
+      padding: 8px 10px 8px 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .hud-title {
+      background: linear-gradient(180deg, #2b3a5e 0%, #19243d 100%);
+      border: 2px solid var(--gold-bright);
+      box-shadow: 0 2px 0 var(--ink-dark), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fef08a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 0 var(--ink-dark);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hud-pill {
+      background: #1a2640;
+      border: 2px solid #4c6496;
+      box-shadow: 0 2px 0 var(--ink-dark);
+      border-radius: 9px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .hud-pill:active { transform: translateY(2px); box-shadow: none; }
+    .hud-pill.gold { border-color: var(--gold-bright); color: #fde047; background: #2a2110; }
+    .hud-pill.mood { border-color: #fb7185; color: #fecdd3; background: #2d1420; }
+    .hud-pill.audio { border-color: var(--sky); color: #bae6fd; background: #10253b; padding: 4px 8px; }
+
+    /* Main Viewport */
+    #viewport {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Pixel RPG Cards */
+    .rpg-card {
+      background: linear-gradient(180deg, var(--panel-card) 0%, var(--panel-dark) 100%);
+      border: 3px solid #476194;
+      outline: 2px solid var(--ink-dark);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 5px 0 var(--ink-dark), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .rpg-card.parchment {
+      background: linear-gradient(180deg, var(--panel-cream) 0%, var(--panel-cream-2) 100%);
+      color: var(--text-ink);
+      border-color: #d97706;
+      outline: 2px solid #78350f;
+      box-shadow: 0 5px 0 #78350f, inset 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .section-banner {
+      background: linear-gradient(90deg, #1d2c4d 0%, #273b66 50%, #1d2c4d 100%);
+      border: 2px solid var(--gold-bright);
+      outline: 2px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fef08a;
+      text-shadow: 0 1px 0 var(--ink-dark);
+      box-shadow: 0 3px 0 var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .daily-toast {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border: 2px solid #a7f3d0;
+      outline: 2px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #ecfdf5;
+      box-shadow: 0 3px 0 var(--ink-dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* 3D Pixel Buttons */
+    .btn-rpg {
+      font-family: 'Prompt', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      border: 2px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink-dark), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.08s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+    }
+    .btn-rpg:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-rpg:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 var(--ink-dark);
+    }
+    .btn-rpg:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-gold { background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 65%, #d97706 100%); color: #1c1917; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5); }
+    .btn-blue { background: linear-gradient(180deg, #7dd3fc 0%, #0ea5e9 65%, #0369a1 100%); color: #ffffff; }
+    .btn-green { background: linear-gradient(180deg, #86efac 0%, #22c55e 65%, #15803d 100%); color: #052e16; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
+    .btn-purple { background: linear-gradient(180deg, #d8b4fe 0%, #a855f7 65%, #6b21a8 100%); color: #ffffff; }
+    .btn-dark { background: linear-gradient(180deg, #475569 0%, #334155 100%); color: #f8fafc; border-color: var(--ink-dark); }
+    .btn-sm { padding: 6px 9px; font-size: 11px; border-radius: 8px; }
+
+    /* Pixel Canvas Frame & Custom Mood Slider */
+    .canvas-frame {
+      width: 100%;
+      border: 3px solid var(--gold-bright);
+      outline: 2px solid var(--ink-dark);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #091122;
+      box-shadow: 0 5px 0 var(--ink-dark);
+      position: relative;
+    }
+    canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+
+    .mood-slider-wrap {
+      background: #0d1528;
+      border: 2px solid #4c6496;
+      border-radius: 10px;
+      padding: 10px;
+      margin-top: 8px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f87171 0%, #fbbf24 50%, #4ade80 100%);
+      border: 2px solid var(--ink-dark);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 100%);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 0 2px 0 var(--ink-dark);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #ffffff 0%, #fde68a 100%);
+      border: 2px solid var(--ink-dark);
+      box-shadow: 0 2px 0 var(--ink-dark);
+      cursor: pointer;
+    }
+
+    /* Upgraded Map Building Cards */
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+    .building-tile {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: var(--text-ink);
+      border: 2px solid #d97706;
+      outline: 2px solid var(--ink-dark);
+      border-radius: 11px;
+      padding: 0;
+      overflow: hidden;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #78350f, inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .building-tile:hover { filter: brightness(1.04); }
+    .building-tile:active { transform: translateY(2px); }
+    .building-tile.dark {
+      background: linear-gradient(180deg, #273759 0%, #19243d 100%);
+      color: var(--text-light);
+      border-color: #647eb3;
+      outline: 2px solid var(--ink-dark);
+      box-shadow: 0 4px 0 var(--ink-dark), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+    }
+    .b-stripe {
+      height: 6px;
+      width: 100%;
+      border-bottom: 1.5px solid var(--ink-dark);
+    }
+    .b-body {
+      padding: 8px 9px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .b-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+    .b-title { font-size: 12px; font-weight: 700; line-height: 1.25; }
+    .b-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(9, 13, 22, 0.35);
+      background: rgba(255, 255, 255, 0.55);
+      color: #1c1917;
+      white-space: nowrap;
+    }
+    .building-tile.dark .b-badge {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.45);
+      color: #fde68a;
+    }
+    .b-sub { font-size: 10px; opacity: 0.88; line-height: 1.3; }
+
+    .town-status-strip {
+      background: linear-gradient(90deg, #101c36 0%, #1b2d52 50%, #101c36 100%);
+      border: 2px solid #4c6496;
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: #e2e8f0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+
+    /* Chat & NPC Tabs */
+    .npc-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .npc-tab {
+      background: #1b2842;
+      border: 2px solid #4c6496;
+      box-shadow: 0 3px 0 var(--ink-dark);
+      border-radius: 9px;
+      padding: 6px 4px;
+      text-align: center;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 11px;
+      transition: transform 0.08s ease;
+    }
+    .npc-tab:active { transform: translateY(2px); }
+    .npc-tab.active {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      border-color: var(--gold-bright);
+      outline: 2px solid var(--ink-dark);
+      color: #1c1917;
+      font-weight: 700;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #0b1222;
+      padding: 4px;
+      border-radius: 10px;
+      border: 2px solid #3c5280;
+    }
+    .mode-btn {
+      padding: 7px 6px;
+      border-radius: 7px;
+      border: none;
+      font-family: 'Prompt', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #94a3b8;
+    }
+    .mode-btn.active {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #1c1917;
+      box-shadow: 0 2px 0 var(--ink-dark);
+    }
+
+    .chat-box {
+      background: #080e1a;
+      border: 2px solid #3c5280;
+      outline: 2px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 10px;
+      max-height: 310px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.55);
+    }
+
+    .msg {
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      max-width: 92%;
+      word-break: break-word;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(180deg, #0ea5e9 0%, #0284c7 100%);
+      color: #fff;
+      border: 2px solid #0369a1;
+      border-bottom-right-radius: 2px;
+      box-shadow: 0 2px 0 var(--ink-dark);
+    }
+    .msg.npc {
+      align-self: flex-start;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      color: var(--text-ink);
+      border: 2px solid #d97706;
+      border-bottom-left-radius: 2px;
+      box-shadow: 0 2px 0 #78350f;
+    }
+    .msg-head {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .heart-badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .heart-pos { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .heart-neg { background: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+    .heart-neu { background: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }
+
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: stretch;
+    }
+    textarea, input[type="text"], input[type="date"], select {
+      width: 100%;
+      background: #0b1222;
+      color: var(--text-light);
+      border: 2px solid #4c6496;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 12.5px;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+    textarea:focus, input:focus, select:focus { outline: none; border-color: var(--gold-bright); }
+
+    /* Tarot Scratch Slots */
+    .scratch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .tarot-slot {
+      background: linear-gradient(180deg, #2e1065 0%, #1e1b4b 100%);
+      border: 2px solid #c084fc;
+      outline: 2px solid var(--ink-dark);
+      border-radius: 10px;
+      padding: 8px 5px;
+      text-align: center;
+      min-height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink-dark);
+      transition: transform 0.08s ease;
+    }
+    .tarot-slot:active { transform: translateY(2px); }
+    .tarot-slot.revealed {
+      background: linear-gradient(180deg, #fffbeb 0%, #fde68a 100%);
+      color: var(--text-ink);
+      border-color: var(--gold-bright);
+      box-shadow: 0 4px 0 #78350f;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 480px;
+      background: linear-gradient(180deg, #131e36 0%, #090e1a 100%);
+      border-top: 3px solid var(--gold);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      padding: 8px 10px;
+      z-index: 40;
+    }
+    .nav-btn {
+      background: #1b2842;
+      border: 2px solid #4c6496;
+      box-shadow: 0 3px 0 var(--ink-dark);
+      border-radius: 9px;
+      color: #e2e8f0;
+      padding: 7px 4px;
+      font-family: 'Prompt', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: transform 0.08s ease;
+    }
+    .nav-btn:active { transform: translateY(2px); }
+    .nav-btn.active {
+      background: linear-gradient(180deg, #fcd34d 0%, #f59e0b 100%);
+      border-color: #fef08a;
+      color: #1c1917;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 11px;
+      background: #090e1a;
+      border: 2px solid var(--ink-dark);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #22c55e, #fbbf24);
+      transition: width 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-hud">
+      <div class="hud-title">เมืองแห่งการฮิวใจ</div>
+      <div class="hud-stats">
+        <button id="audioToggleBtn" class="hud-pill audio" onclick="toggleMusic()">🔇 เสียง</button>
+        <div class="hud-pill gold" onclick="goScene('shop')">🪙 <span id="hudTokens">10</span></div>
+        <div class="hud-pill mood" onclick="goScene('mood')">❤️ <span id="hudMood">75</span>%</div>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Viewport -->
+    <main id="viewport" role="main" aria-label="เนื้อหาหลัก"></main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" id="bottomNav" style="display:none;" aria-label="แถบนำทางหลัก">
+      <button class="nav-btn active" id="nav-map" onclick="goScene('map')">🗺️ แผนที่เมือง</button>
+      <button class="nav-btn" id="nav-notebook" onclick="goScene('notebook')">📓 สมุดโน้ต</button>
+      <button class="nav-btn" id="nav-shop" onclick="goScene('shop')">🏛️ บำรุงเมือง & เหรียญ</button>
+    </nav>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. Web App URL จาก Google Apps Script
+    // ==========================================
+    const PROXY_URL = "https://script.google.com/macros/s/AKfycbyse-Gi8x5MJFNQovPpTtOB9BKCrfcgBDABJUn1asecb3TSNCy7TtbhLIWLKR1hwxvmcQ/exec";
+    const STORAGE_KEY = "heal_town_save_v1";
+
+    if (!PROXY_URL || !PROXY_URL.startsWith('http')) {
+      console.warn('[เมืองแห่งการฮิวใจ] PROXY_URL ยังไม่ถูกตั้งค่า — ระบบกำลังใช้คำตอบสำรองในเครื่อง');
+    }
+
+    function shuffleArray(items) {
+      const arr = [...items];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function getTodayKey() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function loadSavedProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          tokens: STATE.tokens,
+          mood: STATE.mood,
+          donatedTotal: STATE.donatedTotal,
+          lastLoginDate: STATE.lastLoginDate,
+          lastBanyanBlessDate: STATE.lastBanyanBlessDate,
+          lastDebtFreeDate: STATE.lastDebtFreeDate,
+          notes: STATE.notes
+        }));
+      } catch (e) {}
+    }
+
+    const saved = loadSavedProgress();
+
+    const STATE = {
+      scene: 'welcome',
+      isBusy: false,
+      tokens: saved && typeof saved.tokens === 'number' ? saved.tokens : 10,
+      mood: saved && typeof saved.mood === 'number' ? saved.mood : 75,
+      donatedTotal: saved && typeof saved.donatedTotal === 'number' ? saved.donatedTotal : 0,
+      lastLoginDate: saved && saved.lastLoginDate ? saved.lastLoginDate : '',
+      lastBanyanBlessDate: saved && saved.lastBanyanBlessDate ? saved.lastBanyanBlessDate : '',
+      lastDebtFreeDate: saved && saved.lastDebtFreeDate ? saved.lastDebtFreeDate : '',
+      dailyBonusNotice: '',
+      musicOn: false,
+      activeAuntie: 'samorn',
+      auntieMode: 'decode',
+      auntieContext: null,
+      lastAuntieInput: '',
+      auntieMessages: [
+        {
+          sender: 'npc',
+          npcName: 'ป้าสมร',
+          text: 'มีคำพูดใครที่ฟังแล้วแปลกๆ หรือคาใจ ส่งมาให้ป้าสแกนสั้นๆ ได้เลยจ้ะ ถ้าอยากรู้ละเอียดค่อยกดให้ป้าขยายความนะ',
+          heart: null,
+          expandable: false,
+          noteId: null
+        }
+      ],
+      notes: saved && Array.isArray(saved.notes) ? saved.notes : [
+        {
+          id: 1,
+          who: 'พ่อ',
+          relation: 'ครอบครัว',
+          quote: 'ช่วงนี้ดูเหนื่อยๆ นะ งานหนักก็รู้จักพักบ้าง เงินทองหาใหม่ได้',
+          context: 'พูดตอนเดินผ่านหน้าบ้านหลังเลิกงาน',
+          decodedSummary: ''
+        },
+        {
+          id: 2,
+          who: 'เพื่อนร่วมงาน',
+          relation: 'ที่ทำงาน',
+          quote: 'งานนี้พี่เห็นว่าเราเก่ง เลยอยากให้ลองรับผิดชอบดูทั้งหมดเลย',
+          context: 'พูดก่อนส่งงานด่วนให้ตอนเย็น',
+          decodedSummary: ''
+        }
+      ],
+      fortuneMaster: 'luna',
+      fortuneTier: 1,
+      fortunePaid: false,
+      tarotCards: [],
+      fortuneResult: '',
+      fortuneExpanded: false,
+      lastFortuneQuestion: '',
+      debtAdvisor: 'ek',
+      debtMessages: [
+        { sender: 'npc', npcName: 'คุณเอก (นักวางแผนหนี้)', text: 'สวัสดีครับ คำถามแรกของวันให้ฟรี (0 🪙) คำถามถัดไปครั้งละ 1 🪙 บอกยอดหนี้หรือข้อกังวลได้เลยครับ' }
+      ],
+      banyanResult: ''
+    };
+
+    function enterTownWithDailyBonus() {
+      const today = getTodayKey();
+      if (STATE.lastLoginDate !== today) {
+        STATE.lastLoginDate = today;
+        STATE.tokens += 1;
+        STATE.dailyBonusNotice = '🌅 โบนัสล็อกอินรายวัน! รับเพิ่ม +1 🪙 เรียบร้อยแล้ว';
+        saveProgress();
+      }
+      goScene('map');
+    }
+
+    const AUNTIES = {
+      samorn: {
+        name: 'ป้าสมร',
+        icon: '👓',
+        role: 'สายจับพิรุธ & อ่านคนไม่จริงใจ',
+        style: 'พูดตรง คม สั้นกระชับ จับจุดคำเลี่ยงหรือผลประโยชน์แอบแฝงเก่ง'
+      },
+      nid: {
+        name: 'ป้านิด',
+        icon: '🧠',
+        role: 'สายจิตวิทยา & อ่านแรงจูงใจ',
+        style: 'มองทะลุความรู้สึกเบื้องหลังคำพูด อธิบายสั้นๆ ว่าทำไมเขาถึงพูดแบบนั้น'
+      },
+      taew: {
+        name: 'เจ๊แต๋ว',
+        icon: '💄',
+        role: 'สายกลยุทธ์ & การวางตัวในสังคม',
+        style: 'แนะนำวิธีวางตัวและประโยคตอบกลับแบบมีชั้นเชิง ไม่เสียเปรียบ'
+      },
+      nuan: {
+        name: 'ยายนวล',
+        icon: '🍵',
+        role: 'สายฮีลใจ & มองโลกตามจริง',
+        style: 'อบอุ่น อ่อนโยน ช่วยลดความฟุ้งซ่าน แยกแยะว่าเรื่องไหนควรเก็บมาคิด'
+      }
+    };
+
+    const TAROT_DECK = [
+      { name: 'The Sun (พระอาทิตย์)', meaning: 'ความชัดเจน โอกาสใหม่ และพลังบวกกำลังเปิดทาง' },
+      { name: 'The Moon (พระจันทร์)', meaning: 'ความคลุมเครือหรือความกังวลที่คิดไปเองกำลังจะคลี่คลาย' },
+      { name: 'Strength (พลังใจ)', meaning: 'คุณรับมือสถานการณ์ยากๆ ได้ด้วยความนิ่งและสติ' },
+      { name: 'Two of Pentacles (สองเหรียญ)', meaning: 'ต้องจัดสมดุลเวลาและการเงินให้ลงตัว อย่าแบกทุกอย่างพร้อมกัน' },
+      { name: 'The Hermit (ฤๅษี)', meaning: 'ช่วงทบทวนตัวเอง ถอยมามองภาพรวมแล้วจะเห็นทางออกชัดขึ้น' },
+      { name: 'Ace of Cups (หนึ่งถ้วย)', meaning: 'มิตรภาพและความปรารถนาดีจากคนรอบข้างเริ่มส่งผลดี' },
+      { name: 'Knight of Swords (อัศวินดาบ)', meaning: 'ระวังการตัดสินใจเร็วเกินไปเพราะอารมณ์ชั่ววูบ' },
+      { name: 'Wheel of Fortune (กงล้อโชคชะตา)', meaning: 'จังหวะชีวิตกำลังหมุนเปลี่ยนไปในทิศทางที่คล่องตัวขึ้น' },
+      { name: 'The Star (ดวงดาว)', meaning: 'ความหวังและกำลังใจฟื้นตัว สิ่งที่ตั้งใจเริ่มเห็นแสงสว่าง' }
+    ];
+
+    // ==========================================
+    // GENTLE 16-BIT TOWN MUSIC (WEB AUDIO API)
+    // ==========================================
+    let audioCtx = null;
+    let musicTimer = null;
+    let mapAnimFrame = null;
+    let walkerX = 152;
+    let walkerY = 82;
+    let walkerDir = 1;
+
+    function toggleMusic() {
+      STATE.musicOn = !STATE.musicOn;
+      const btn = document.getElementById('audioToggleBtn');
+      if (STATE.musicOn) {
+        btn.textContent = '🔊 เพลงเมือง';
+        startTownMusic();
+      } else {
+        btn.textContent = '🔇 เสียง';
+        stopTownMusic();
+      }
+    }
+
+    function startTownMusic() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        stopTownMusic();
+
+        const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 493.88, 587.33, 783.99, 659.25, 523.25, 0, 523.25, 0];
+        let step = 0;
+
+        musicTimer = setInterval(() => {
+          if (!STATE.musicOn || !audioCtx || document.hidden) return;
+          const freq = notes[step % notes.length];
+          step++;
+          if (!freq) return;
+
+          const now = audioCtx.currentTime;
+          const osc = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const gain = audioCtx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1100, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.03, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.45);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.48);
+        }, 480);
+      } catch (e) {
+        console.warn('Audio init skipped:', e);
+      }
+    }
+
+    function stopTownMusic() {
+      if (musicTimer) {
+        clearInterval(musicTimer);
+        musicTimer = null;
+      }
+    }
+
+    // ==========================================
+    // HUD & NAVIGATION
+    // ==========================================
+    function updateHUD() {
+      STATE.mood = Math.max(0, Math.min(100, Math.round(STATE.mood)));
+      document.getElementById('hudTokens').textContent = STATE.tokens;
+      document.getElementById('hudMood').textContent = STATE.mood;
+      saveProgress();
+
+      const nav = document.getElementById('bottomNav');
+      nav.style.display = STATE.scene === 'welcome' ? 'none' : 'grid';
+
+      ['map', 'notebook', 'shop'].forEach(id => {
+        const el = document.getElementById('nav-' + id);
+        if (el) el.classList.toggle('active', STATE.scene === id);
+      });
+    }
+
+    function goScene(sceneName) {
+      if (STATE.isBusy) return;
+      if (mapAnimFrame) {
+        cancelAnimationFrame(mapAnimFrame);
+        mapAnimFrame = null;
+      }
+      STATE.scene = sceneName;
+      updateHUD();
+      renderViewport();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getTownLevel() {
+      if (STATE.donatedTotal >= 20) return { lv: 5, title: 'มหานครแห่งการฮิวใจ', next: 20 };
+      if (STATE.donatedTotal >= 12) return { lv: 4, title: 'เมืองศูนย์รวมปราชญ์', next: 20 };
+      if (STATE.donatedTotal >= 6) return { lv: 3, title: 'ย่านชุมชนอบอุ่น', next: 12 };
+      if (STATE.donatedTotal >= 2) return { lv: 2, title: 'หมู่บ้านเริ่มต้นสดใส', next: 6 };
+      return { lv: 1, title: 'ชุมชนริมประตูเมือง', next: 2 };
+    }
+
+    function donateTown(amount) {
+      if (STATE.tokens < amount) {
+        alert('Token ไม่พอครับ สามารถกู้ฉุกเฉินได้ที่หน้าบำรุงเมือง & เหรียญ');
+        return;
+      }
+      STATE.tokens -= amount;
+      STATE.donatedTotal += amount;
+      STATE.mood = Math.min(100, STATE.mood + amount * 3);
+      updateHUD();
+      renderViewport();
+    }
+
+    // ==========================================
+    // AI PROXY + CONCISE FALLBACK ENGINE
+    // ==========================================
+    async function callAdvisorAI({ roleName, systemPrompt, userPrompt, tokenCost = 1 }) {
+      const modelTier = tokenCost >= 5 ? 'gemini-3.5-flash' : 'gemini-3.5-flash-lite';
+
+      if (PROXY_URL && PROXY_URL.startsWith('http')) {
+        try {
+          const res = await fetch(PROXY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              model: modelTier,
+              tokenCost,
+              role: roleName,
+              systemInstruction: systemPrompt,
+              prompt: userPrompt
+            })
+          });
+          const data = await res.json();
+          if (data && data.reply) return data.reply;
+        } catch (err) {
+          console.warn('Proxy fallback active:', err);
+        }
+      }
+      return null;
+    }
+
+    // ==========================================
+    // SCENE RENDERERS
+    // ==========================================
+    function renderViewport() {
+      const vp = document.getElementById('viewport');
+      if (!vp) return;
+
+      switch (STATE.scene) {
+        case 'welcome': return renderWelcome(vp);
+        case 'map': return renderMap(vp);
+        case 'aunties': return renderAunties(vp);
+        case 'notebook': return renderNotebook(vp);
+        case 'fortune': return renderFortune(vp);
+        case 'debt': return renderDebt(vp);
+        case 'banyan': return renderBanyan(vp);
+        case 'mood': return renderMoodZone(vp);
+        case 'shop': return renderShop(vp);
+        default: return renderMap(vp);
+      }
+    }
+
+    // 1. WELCOME & LOGIN MOOD (0-100%)
+    function renderWelcome(vp) {
+      const today = getTodayKey();
+      const canClaimToday = STATE.lastLoginDate !== today;
+      const moodLabel =
+        STATE.mood <= 25 ? 'พลังใจอ่อนล้า ต้องการพื้นที่พักใจนุ่มนวล' :
+        STATE.mood <= 55 ? 'อารมณ์ทรงตัว มีเรื่องให้ขบคิดเล็กน้อย' :
+        STATE.mood <= 80 ? 'อารมณ์ดี พร้อมรับมือและวางแผนชีวิต' :
+        'พลังใจเต็มเปี่ยม พร้อมลุยทุกสถานการณ์!';
+
+      vp.innerHTML = `
+        <div class="canvas-frame">
+          <canvas id="welcomeCanvas" width="320" height="175"></canvas>
+        </div>
+
+        <div class="rpg-card parchment">
+          <div style="font-weight:700; font-size:14px; color:#92400e; margin-bottom:4px;">
+            🧚‍♀️ นางฟ้านำทาง: "ยินดีต้อนรับสู่เมืองฮิวใจนะจ๊ะ!"
+          </div>
+          <div style="font-size:12px; line-height:1.45;">
+            ก่อนเข้าประตูเมือง ลองเช็กใจตัวเองหน่อยว่าวันนี้อารมณ์อยู่ที่กี่เปอร์เซ็นต์ ป้าๆ และชาวเมืองจะได้ปรับน้ำเสียงให้เหมาะกับใจเธอจ้ะ
+          </div>
+
+          <div style="margin-top:8px; padding:6px 9px; border-radius:8px; font-size:11.5px; font-weight:700; ${
+            canClaimToday
+              ? 'background:#dcfce7; color:#166534; border:1px solid #22c55e;'
+              : 'background:#fef9c3; color:#854d0e; border:1px solid #eab308;'
+          }">
+            ${canClaimToday
+              ? '🎁 สิทธิ์ล็อกอินรายวันวันนี้: พร้อมรับ +1 🪙 ทันทีที่เข้าเมือง!'
+              : '✅ รับโบนัสล็อกอินรายวัน (+1 🪙) ของวันนี้เรียบร้อยแล้ว'}
+          </div>
+
+          <div class="mood-slider-wrap" style="color:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+              <span>ระดับอารมณ์ตอนนี้:</span>
+              <span style="color:#fbbf24;">${STATE.mood}%</span>
+            </div>
+            <input type="range" min="0" max="100" value="${STATE.mood}" aria-label="ระดับอารมณ์ 0 ถึง 100 เปอร์เซ็นต์" oninput="setLoginMood(this.value)" />
+            <div style="display:flex; justify-content:space-between; gap:4px; margin-top:6px;">
+              ${[0, 25, 50, 75, 100].map(v => `
+                <button class="btn-rpg btn-dark btn-sm" style="flex:1;" onclick="setLoginMood(${v})">${v}%</button>
+              `).join('')}
+            </div>
+            <div id="loginMoodDesc" style="margin-top:8px; font-size:11.5px; color:#bae6fd; text-align:center;">
+              ${moodLabel}
+            </div>
+          </div>
+
+          <button class="btn-rpg btn-gold" style="width:100%; margin-top:10px; font-size:14px;" onclick="enterTownWithDailyBonus()">
+            ${canClaimToday ? '✨ เข้าเมือง & รับโบนัสรายวัน (+1 🪙)' : '✨ เข้าสู่เมืองแห่งการฮิวใจ'}
+          </button>
+        </div>
+      `;
+      drawWelcomeCanvas();
+    }
+
+    function setLoginMood(val) {
+      STATE.mood = Number(val);
+      updateHUD();
+      renderWelcome(document.getElementById('viewport'));
+    }
+
+    function drawWelcomeCanvas() {
+      const c = document.getElementById('welcomeCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 175);
+      grad.addColorStop(0, '#1e3a8a');
+      grad.addColorStop(0.65, '#3b82f6');
+      grad.addColorStop(1, '#93c5fd');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 320, 175);
+
+      ctx.fillStyle = '#fde047';
+      ctx.fillRect(255, 22, 26, 26);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(35, 28, 42, 10); ctx.fillRect(43, 22, 26, 8);
+      ctx.fillRect(145, 20, 48, 10); ctx.fillRect(155, 14, 28, 8);
+
+      ctx.fillStyle = '#15803d';
+      ctx.fillRect(0, 118, 320, 57);
+      ctx.fillStyle = '#166534';
+      ctx.fillRect(0, 138, 320, 37);
+
+      const houses = [
+        { x: 24, y: 88, w: 44, h: 34, roof: '#dc2626', wall: '#fef3c7' },
+        { x: 78, y: 78, w: 50, h: 44, roof: '#7e22ce', wall: '#e0e7ff' },
+        { x: 196, y: 82, w: 48, h: 40, roof: '#d97706', wall: '#fef3c7' },
+        { x: 252, y: 92, w: 42, h: 30, roof: '#0284c7', wall: '#f1f5f9' }
+      ];
+      houses.forEach(h => {
+        ctx.fillStyle = h.wall;
+        ctx.fillRect(h.x, h.y, h.w, h.h);
+        ctx.fillStyle = h.roof;
+        ctx.fillRect(h.x - 4, h.y - 10, h.w + 8, 10);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(h.x + 8, h.y + 8, 8, 8);
+        ctx.fillRect(h.x + h.w - 16, h.y + 8, 8, 8);
+      });
+
+      ctx.fillStyle = '#d6d3d1';
+      ctx.fillRect(136, 122, 48, 53);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      ctx.fillRect(142, 74, 10, 14);
+      ctx.fillRect(168, 74, 10, 14);
+      ctx.fillStyle = '#fde68a';
+      ctx.fillRect(154, 62, 12, 12);
+      ctx.fillStyle = '#f59e0b';
+      ctx.fillRect(153, 59, 14, 5);
+      ctx.fillStyle = '#f472b6';
+      ctx.fillRect(152, 74, 16, 18);
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(174, 66, 3, 22);
+
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      ctx.fillRect(36, 142, 248, 24);
+      ctx.strokeStyle = '#f59e0b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(36, 142, 248, 24);
+      ctx.fillStyle = '#fde68a';
+      ctx.font = 'bold 12px Prompt, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('✨ ยินดีต้อนรับสู่เมืองฮิวใจ ✨', 160, 158);
+    }
+
+    // 2. UPGRADED INTERACTIVE TOWN MAP
+    function renderMap(vp) {
+      const town = getTownLevel();
+      const pct = Math.min(100, Math.round((STATE.donatedTotal / town.next) * 100));
+
+      vp.innerHTML = `
+        ${STATE.dailyBonusNotice ? `
+          <div class="daily-toast">
+            <span>${escapeHtml(STATE.dailyBonusNotice)}</span>
+            <button class="btn-rpg btn-dark btn-sm" onclick="dismissDailyNotice()">รับทราบ</button>
+          </div>
+        ` : ''}
+
+        <div class="section-banner">
+          <span>🗺️ แผนที่เมืองแห่งการฮิวใจ</span>
+          <span style="font-size:11px; color:#7dd3fc;">Lv.${town.lv} • ${escapeHtml(town.title)}</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="townMapCanvas" width="320" height="176" onclick="handleMapClick(event)"></canvas>
+        </div>
+
+        <div class="town-status-strip">
+          <span>✨ แตะอาคารบนแผนที่ หรือเลือกโซนด้านล่าง</span>
+          <span style="color:#fde047; font-weight:700;">โน้ต ${STATE.notes.length} รายการ</span>
+        </div>
+
+        <div class="map-grid">
+          <button class="building-tile" onclick="goScene('aunties')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#f472b6,#ec4899);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">👵 กลุ่มป้าข้างบ้าน</span>
+                <span class="b-badge">1 🪙</span>
+              </div>
+              <span class="b-sub">แปลเจตนาคำพูดจริง & คุยปรึกษา</span>
+            </div>
+          </button>
+
+          <button class="building-tile" onclick="goScene('fortune')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#c084fc,#9333ea);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">🔮 สำนักหมอดู</span>
+                <span class="b-badge">1-5 🪙</span>
+              </div>
+              <span class="b-sub">ขูดไพ่ทาโรต์ & โหราศาสตร์</span>
+            </div>
+          </button>
+
+          <button class="building-tile" onclick="goScene('debt')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#fb7185,#e11d48);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">🏥 คลินิกแก้หนี้</span>
+                <span class="b-badge">0-1 🪙</span>
+              </div>
+              <span class="b-sub">วางแผนปิดหนี้ & กฎหมายล้มละลาย</span>
+            </div>
+          </button>
+
+          <button class="building-tile dark" onclick="goScene('banyan')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#4ade80,#16a34a);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">🌳 ศาลต้นไทรตาเอิบ</span>
+                <span class="b-badge">ฟรี/1 🪙</span>
+              </div>
+              <span class="b-sub">ขอพรรายวัน & โรยแป้งขูดเลข</span>
+            </div>
+          </button>
+
+          <button class="building-tile dark" onclick="goScene('notebook')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#fbbf24,#d97706);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">📓 สมุดโน้ต</span>
+                <span class="b-badge">${STATE.notes.length} บันทึก</span>
+              </div>
+              <span class="b-sub">จดคำพูดคนรอบตัว → ส่งให้ป้า</span>
+            </div>
+          </button>
+
+          <button class="building-tile dark" onclick="goScene('mood')">
+            <div class="b-stripe" style="background:linear-gradient(90deg,#38bdf8,#0284c7);"></div>
+            <div class="b-body">
+              <div class="b-top">
+                <span class="b-title">🌤️ ปรับอารมณ์</span>
+                <span class="b-badge">${STATE.mood}%</span>
+              </div>
+              <span class="b-sub">คุณอุ่นฮีลใจ vs เจ๊ฟาดเรียกสติ</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="rpg-card" style="border-color:#fbbf24;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <span style="font-size:12px; font-weight:700; color:#fde68a;">🏛️ บริจาค Token บำรุงเมือง</span>
+            <span style="font-size:11px; color:#86efac;">Lv.${town.lv} • บริจาคแล้ว ${STATE.donatedTotal} 🪙</span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:8px;">
+            <div class="progress-fill" style="width:${pct}%;"></div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(1)">+1 🪙 บำรุงเมือง</button>
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(3)">+3 🪙 บำรุงเมือง</button>
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(5)">+5 🪙 บำรุงเมือง</button>
+          </div>
+        </div>
+      `;
+      startTownMapAnimation();
+    }
+
+    function dismissDailyNotice() {
+      STATE.dailyBonusNotice = '';
+      renderViewport();
+    }
+
+    function startTownMapAnimation() {
+      if (mapAnimFrame) cancelAnimationFrame(mapAnimFrame);
+      const c = document.getElementById('townMapCanvas');
+      if (!c) return;
+      const ctx = c.getContext('2d');
+
+      const zones = [
+        { x: 16, y: 24, w: 88, h: 52, roof: '#ec4899', wall: '#fffbeb', label: '👵 ซอยป้า' },
+        { x: 116, y: 24, w: 88, h: 52, roof: '#9333ea', wall: '#f5f3ff', label: '🔮 หมอดู' },
+        { x: 216, y: 24, w: 88, h: 52, roof: '#e11d48', wall: '#fff1f2', label: '🏥 แก้หนี้' },
+        { x: 16, y: 108, w: 88, h: 52, roof: '#16a34a', wall: '#f0fdf4', label: '🌳 ต้นไทร' },
+        { x: 116, y: 108, w: 88, h: 52, roof: '#d97706', wall: '#fffbeb', label: '📓 สมุดโน้ต' },
+        { x: 216, y: 108, w: 88, h: 52, roof: '#0284c7', wall: '#f0f9ff', label: '🌤️ ปรับอารมณ์' }
+      ];
+
+      let cloudOffset = 0;
+
+      function step() {
+        if (!document.getElementById('townMapCanvas')) return;
+        cloudOffset = (cloudOffset + 0.18) % 320;
+
+        // Sky band
+        const skyGrad = ctx.createLinearGradient(0, 0, 0, 22);
+        skyGrad.addColorStop(0, '#172554');
+        skyGrad.addColorStop(1, '#1d4ed8');
+        ctx.fillStyle = skyGrad;
+        ctx.fillRect(0, 0, 320, 22);
+
+        // Pixel clouds
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        const c1 = ((30 + cloudOffset) % 340) - 20;
+        const c2 = ((180 + cloudOffset * 0.7) % 340) - 20;
+        ctx.fillRect(c1, 6, 26, 5); ctx.fillRect(c1 + 5, 3, 16, 4);
+        ctx.fillRect(c2, 9, 22, 4); ctx.fillRect(c2 + 4, 6, 14, 4);
+
+        // Grass & stone tiles
+        ctx.fillStyle = '#15803d';
+        ctx.fillRect(0, 22, 320, 154);
+        ctx.fillStyle = '#166534';
+        for (let y = 22; y < 176; y += 16) {
+          for (let x = (y % 32 === 0 ? 0 : 16); x < 320; x += 32) {
+            ctx.fillRect(x, y, 14, 14);
+          }
+        }
+
+        // Cobblestone crossroads with border
+        ctx.fillStyle = '#334155';
+        ctx.fillRect(12, 82, 296, 20);
+        ctx.fillRect(150, 22, 20, 154);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillRect(14, 84, 292, 16);
+        ctx.fillRect(152, 22, 16, 154);
+
+        // Plaza star at center
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillRect(157, 89, 6, 6);
+
+        zones.forEach(z => {
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(z.x + 2, z.y + 3, z.w, z.h);
+          ctx.fillStyle = z.wall;
+          ctx.fillRect(z.x, z.y + 12, z.w, z.h - 12);
+          ctx.fillStyle = z.roof;
+          ctx.fillRect(z.x - 2, z.y, z.w + 4, 14);
+          ctx.fillStyle = '#090d16';
+          ctx.fillRect(z.x - 2, z.y + 14, z.w + 4, 2);
+
+          // Tiny glowing door/window accent
+          ctx.fillStyle = '#fbbf24';
+          ctx.fillRect(z.x + 6, z.y + 19, 6, 6);
+          ctx.fillRect(z.x + z.w - 12, z.y + 19, 6, 6);
+
+          ctx.fillStyle = '#0f172a';
+          ctx.font = 'bold 10.5px Prompt, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(z.label, z.x + z.w / 2, z.y + 40);
+        });
+
+        // Walking adventurer sprite
+        walkerX += walkerDir * 0.45;
+        if (walkerX > 292) walkerDir = -1;
+        if (walkerX < 26) walkerDir = 1;
+        walkerY = 92 + Math.sin(walkerX * 0.14) * 1.1;
+
+        ctx.fillStyle = 'rgba(9, 13, 22, 0.45)';
+        ctx.fillRect(walkerX - 5, walkerY + 3, 10, 3);
+        ctx.fillStyle = '#090d16';
+        ctx.fillRect(walkerX - 5, walkerY - 9, 10, 13);
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(walkerX - 4, walkerY - 13, 8, 6);
+        ctx.fillStyle = '#ef4444';
+        ctx.fillRect(walkerX - 4, walkerY - 14, 8, 3);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(walkerX - 4, walkerY - 7, 8, 6);
+
+        mapAnimFrame = requestAnimationFrame(step);
+      }
+      mapAnimFrame = requestAnimationFrame(step);
+    }
+
+    function handleMapClick(e) {
+      if (STATE.isBusy) return;
+      const c = document.getElementById('townMapCanvas');
+      const rect = c.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * 320;
+      const y = ((e.clientY - rect.top) / rect.height) * 176;
+
+      if (y < 92) {
+        if (x < 110) goScene('aunties');
+        else if (x < 210) goScene('fortune');
+        else goScene('debt');
+      } else {
+        if (x < 110) goScene('banyan');
+        else if (x < 210) goScene('notebook');
+        else goScene('mood');
+      }
+    }
+
+    // 3. NEIGHBOR AUNTIES
+    function renderAunties(vp) {
+      const cur = AUNTIES[STATE.activeAuntie];
+      const ctxBanner = STATE.auntieContext
+        ? `<div style="background:#172554; border:2px solid #38bdf8; border-radius:8px; padding:6px 9px; font-size:11px; color:#bae6fd; display:flex; justify-content:space-between; align-items:center;">
+             <span>📌 บริบท: <b>${escapeHtml(STATE.auntieContext.relation)}</b> — "${escapeHtml(STATE.auntieContext.quote)}"</span>
+             <button class="btn-rpg btn-dark btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="clearAuntieContext()">ล้าง</button>
+           </div>`
+        : '';
+
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>👵 กลุ่มป้าข้างบ้าน (กระชับ เข้าใจง่าย)</span>
+          <span style="font-size:11px;">1 🪙 / ครั้ง</span>
+        </div>
+
+        <div class="npc-tabs">
+          ${Object.entries(AUNTIES).map(([key, a]) => `
+            <div class="npc-tab ${STATE.activeAuntie === key ? 'active' : ''}" onclick="selectAuntie('${key}')">
+              <div style="font-size:16px;">${a.icon}</div>
+              <div>${escapeHtml(a.name)}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="rpg-card" style="padding:9px 11px;">
+          <div style="font-size:12px; font-weight:700; color:#fde68a;">${cur.icon} ${escapeHtml(cur.name)} • ${escapeHtml(cur.role)}</div>
+          <div style="font-size:11px; color:#cbd5e1;">${escapeHtml(cur.style)}</div>
+        </div>
+
+        <div class="mode-switch">
+          <button class="mode-btn ${STATE.auntieMode === 'decode' ? 'active' : ''}" ${STATE.isBusy ? 'disabled' : ''} onclick="setAuntieMode('decode')">
+            🔍 แปลความหมายคำพูด
+          </button>
+          <button class="mode-btn ${STATE.auntieMode === 'chat' ? 'active' : ''}" ${STATE.isBusy ? 'disabled' : ''} onclick="setAuntieMode('chat')">
+            💬 คุยปรึกษากับกลุ่มป้าๆ
+          </button>
+        </div>
+
+        ${ctxBanner}
+
+        <div class="chat-box" id="auntieChatBox">
+          ${STATE.auntieMessages.map((m, idx) => {
+            if (m.sender === 'user') {
+              return `<div class="msg user">${escapeHtml(m.text)}</div>`;
+            }
+            const badge = m.heart === 'pos'
+              ? `<span class="heart-badge heart-pos">❤️ ดัชนีใจ + (จริงใจ/บวก)</span>`
+              : m.heart === 'neg'
+              ? `<span class="heart-badge heart-neg">💔 ดัชนีใจ - (ระวัง/กดดัน)</span>`
+              : m.heart === 'neu'
+              ? `<span class="heart-badge heart-neu">⚖️ ดัชนีใจ กลางๆ (รอดูท่าที)</span>`
+              : '';
+
+            const canSaveNote = Boolean(m.noteId && STATE.notes.some(n => n.id === m.noteId));
+            const expandBtn = m.expandable
+              ? `<div style="margin-top:6px; display:flex; gap:6px; flex-wrap:wrap;">
+                   <button class="btn-rpg btn-blue btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="expandAuntieReply(${idx})">➕ ขยายความเพิ่มเติม</button>
+                   ${canSaveNote
+                     ? `<button class="btn-rpg btn-green btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="saveInsightToNote(${idx})">💾 บันทึกลงสมุดโน้ต</button>`
+                     : ''}
+                 </div>`
+              : '';
+
+            return `
+              <div class="msg npc">
+                <div class="msg-head">
+                  <span>${escapeHtml(m.npcName)}</span>
+                  ${badge}
+                </div>
+                <div style="white-space:pre-line;">${escapeHtml(m.text)}</div>
+                ${expandBtn}
+              </div>
+            `;
+          }).join('')}
+          ${STATE.isBusy ? `<div class="msg npc" style="opacity:0.85;">⏳ ${escapeHtml(cur.name)} กำลังอ่านและสรุปสั้นๆ ให้...</div>` : ''}
+        </div>
+
+        <div class="input-row">
+          <textarea id="auntieInput" rows="2" ${STATE.isBusy ? 'disabled' : ''} placeholder="${
+            STATE.auntieMode === 'decode'
+              ? 'วางคำพูดหรือแชตที่ฟังแล้วงง (เช่น พ่อพูดว่า... / หัวหน้าพิมพ์ว่า...)'
+              : 'พิมพ์เล่าสั้นๆ ได้เลย อยากปรึกษาป้าเรื่องอะไร...'
+          }">${STATE.auntieContext && STATE.auntieMessages.length <= 1 ? escapeHtml(STATE.auntieContext.quote) : ''}</textarea>
+          <button class="btn-rpg btn-gold" ${STATE.isBusy ? 'disabled' : ''} onclick="submitAuntieInput()">${STATE.isBusy ? '...' : 'ส่ง'}</button>
+        </div>
+      `;
+
+      const box = document.getElementById('auntieChatBox');
+      if (box) box.scrollTop = box.scrollHeight;
+    }
+
+    function selectAuntie(key) {
+      if (STATE.isBusy) return;
+      STATE.activeAuntie = key;
+      renderViewport();
+    }
+
+    function setAuntieMode(mode) {
+      if (STATE.isBusy) return;
+      STATE.auntieMode = mode;
+      renderViewport();
+    }
+
+    function clearAuntieContext() {
+      if (STATE.isBusy) return;
+      STATE.auntieContext = null;
+      renderViewport();
+    }
+
+    function submitAuntieInput() {
+      if (STATE.isBusy) return;
+      const el = document.getElementById('auntieInput');
+      const txt = el ? el.value.trim() : '';
+      if (!txt) return;
+      el.value = '';
+      sendAuntieMessage(txt, false);
+    }
+
+    async function sendAuntieMessage(userText, isExpand = false) {
+      if (STATE.isBusy) return;
+      const activeNoteId = STATE.auntieContext ? STATE.auntieContext.noteId : null;
+
+      if (!isExpand) {
+        if (STATE.tokens < 1) {
+          alert('Token หมดแล้วครับ แวะเติมหรือกู้ฉุกเฉินได้ที่หน้า บำรุงเมือง & เหรียญ');
+          return;
+        }
+        STATE.tokens -= 1;
+        STATE.lastAuntieInput = userText;
+        STATE.auntieMessages.push({ sender: 'user', text: userText });
+      } else {
+        STATE.auntieMessages.push({ sender: 'user', text: 'ขอให้ป้าขยายความตรงนี้เพิ่มหน่อยครับ' });
+      }
+
+      STATE.isBusy = true;
+      updateHUD();
+      renderViewport();
+
+      const auntie = AUNTIES[STATE.activeAuntie];
+      const rel = STATE.auntieContext ? STATE.auntieContext.relation : 'คนรอบตัว';
+      const moodTone =
+        STATE.mood <= 35 ? 'ผู้เล่นอารมณ์ค่อนข้างล้า ให้พูดนุ่มนวลและให้กำลังใจสั้นๆ' :
+        STATE.mood >= 70 ? 'ผู้เล่นอารมณ์ดี พูดตรงประเด็นและเฉียบคมได้เลย' :
+        'พูดเป็นกันเอง สมดุล';
+
+      const systemPrompt = isExpand
+        ? `คุณคือ "${auntie.name}" (${auntie.role}) บุคลิก: ${auntie.style}
+ผู้ใช้กดขอให้ "ขยายความเพิ่มเติม" จากคำตอบก่อนหน้า จงอธิบายเหตุผลทางจิตวิทยาเบื้องหลัง และยกตัวอย่างประโยคตอบกลับ 2 แบบสั้นๆ อ่านง่าย ไม่เยิ่นเย้อ`
+        : STATE.auntieMode === 'decode'
+        ? `คุณคือ "${auntie.name}" (${auntie.role}) บุคลิก: ${auntie.style}
+บริบทความสัมพันธ์: ${rel} | สภาพอารมณ์ผู้เล่น: ${STATE.mood}% (${moodTone})
+กติกาสำคัญ: ตอบให้สั้น กระชับ เข้าใจง่ายที่สุด ห้ามร่ายยาวเด็ดขาด (ถ้าผู้เล่นอยากรู้เพิ่มจะกดปุ่มขยายความเอง)
+ให้ตอบแค่ 3 บรรทัดสั้นๆ ตามรูปแบบนี้:
+• แปลตรงๆ: (สรุปความหมายจริง 1 ประโยคสั้นๆ)
+• เจตนา: (เขาคิดอะไรอยู่ + ระบุท้ายบรรทัดว่า [ใจ+] หรือ [ใจ-] หรือ [ใจกลาง])
+• ควรรับมือ: (วิธีวางตัวหรือตอบกลับสั้นๆ 1 ประโยค)`
+        : `คุณคือ "${auntie.name}" (${auntie.role}) บุคลิก: ${auntie.style}
+สภาพอารมณ์ผู้เล่น: ${STATE.mood}% (${moodTone})
+กติกาสำคัญ: ตอบแบบคุยแชตกับคนรู้จัก สั้น กระชับ แค่ 2-3 ประโยค ตรงประเด็น ไม่ร่ายยาว`;
+
+      const aiReply = await callAdvisorAI({
+        roleName: auntie.name,
+        systemPrompt,
+        userPrompt: isExpand ? `ขยายความคำพูดนี้ของ${rel}: "${STATE.lastAuntieInput}"` : userText,
+        tokenCost: 1
+      });
+
+      const finalResult = aiReply || generateConciseAuntieFallback(auntie, userText, rel, isExpand);
+
+      let heart = null;
+      if (STATE.auntieMode === 'decode' && !isExpand) {
+        if (finalResult.includes('[ใจ-]') || /ระวัง|กดดัน|โยน|เลี่ยง|เอาเปรียบ/.test(finalResult)) {
+          heart = 'neg';
+          STATE.mood = Math.max(0, STATE.mood - 2);
+        } else if (finalResult.includes('[ใจ+]') || /ห่วง|จริงใจ|หวังดี|เปิดทาง|ชื่นชม/.test(finalResult)) {
+          heart = 'pos';
+          STATE.mood = Math.min(100, STATE.mood + 3);
+        } else {
+          heart = 'neu';
+        }
+      }
+
+      const cleanText = finalResult.replace(/\[ใจ\+\]|\[ใจ-\]|\[ใจกลาง\]/g, '').trim();
+
+      STATE.auntieMessages.push({
+        sender: 'npc',
+        npcName: auntie.name,
+        text: cleanText,
+        heart,
+        expandable: !isExpand,
+        noteId: activeNoteId
+      });
+
+      STATE.isBusy = false;
+      updateHUD();
+      renderViewport();
+    }
+
+    function expandAuntieReply(idx) {
+      if (STATE.isBusy) return;
+      sendAuntieMessage(STATE.lastAuntieInput, true);
+    }
+
+    function generateConciseAuntieFallback(auntie, text, rel, isExpand) {
+      const negativeHints = /(แล้วแต่|ก็ได้|ช่างเถอะ|รับผิดชอบดู|เหนื่อยไหม|ไม่เป็นไร|เดี๋ยวค่อย)/i.test(text);
+      const caringHints = /(พักบ้าง|เป็นห่วง|กินข้าว|สู้ๆ|เก่งมาก|ขอบคุณ)/i.test(text);
+
+      if (isExpand) {
+        if (negativeHints) {
+          return `ขยายความให้นะจ๊ะ:\n1. คนพูดประโยคสไตล์นี้มักไม่อยากรับบทคนตัดสินใจเอง หรือกำลังโยนความกดดันมาให้เราถือไว้\n2. ตัวอย่างตอบกลับแบบสุภาพแต่ไม่เสียเปรียบ: "ได้ครับ เดี๋ยวผมสรุปขอบเขตที่ทำได้ให้ดูก่อน จะได้ตรงกันนะ"`;
+        }
+        return `ขยายความให้นะจ๊ะ:\n1. บริบทของ "${rel}" พูดแบบนี้สะท้อนว่าเขากำลังสังเกตท่าทีเราอยู่ แต่ยังไม่ปิดกั้น\n2. ตัวอย่างตอบกลับ: "ขอบคุณที่บอกตรงๆ นะครับ เดี๋ยวผมลองดูจังหวะที่เหมาะสมอีกที"`;
+      }
+
+      if (STATE.auntieMode === 'chat') {
+        if (STATE.activeAuntie === 'nuan') return `ยายฟังอยู่จ้ะ เรื่องของ${rel}บางทีเราก็ไม่ต้องรีบตัดสินวันนี้ทั้งหมด พักใจให้สบายก่อน แล้วค่อยดูท่าทีเขาอีกทีนะลูก`;
+        if (STATE.activeAuntie === 'taew') return `จำไว้เลยนะ ใครพูดอะไรมานิ่งไว้ก่อน อย่ารีบรับปากหรือร้อนตัว คนคุมจังหวะได้คือคนที่ได้เปรียบที่สุดจ้ะ`;
+        if (STATE.activeAuntie === 'nid') return `เวลาคนเราเจอสถานการณ์แบบนี้ มักพูดตามความเคยชินหรือป้องกันตัวเองไว้ก่อน ลองดูการกระทำควบคู่กับคำพูดจะชัดที่สุดจ้ะ`;
+        return `ป้าว่าเรื่องนี้ยังไม่ต้องรีบเชื่อร้อยเปอร์เซ็นต์ ดูให้ชัดก่อนว่าพูดแล้วเขาทำจริงแค่ไหน เดี๋ยวก็เห็นเองจ้ะ`;
+      }
+
+      if (negativeHints) {
+        return `• แปลตรงๆ: เขาไม่อยากแบกรับการตัดสินใจ หรือกำลังโยนภาระมาให้เราถือแทน\n• เจตนา: พูดเลี่ยงแบบสุภาพ แต่แฝงแรงกดดันให้เราเป็นฝ่ายยอม [ใจ-]\n• ควรรับมือ: ตอบสั้นๆ แบบตีกรอบชัดเจน อย่าเพิ่งรับปากทั้งหมดทันที`;
+      }
+      if (caringHints) {
+        return `• แปลตรงๆ: เขาเห็นความเหนื่อยของเราและอยากส่งสัญญาณความห่วงใยในแบบของเขา\n• เจตนา: หวังดีจริงใจ แต่อาจพูดอ้อมๆ ไม่ถนัดบอกตรงๆ [ใจ+]\n• ควรรับมือ: ยิ้มรับและขอบคุณสั้นๆ ก็พอ เขาจะสบายใจขึ้นมาก`;
+      }
+      return `• แปลตรงๆ: เขากำลังโยนหินถามทางเพื่อดูปฏิกิริยาและขอบเขตของเรา\n• เจตนา: ยังไม่เปิดไพ่ทั้งหมด รอดูท่าทีเราก่อนตัดสินใจ [ใจกลาง]\n• ควรรับมือ: ตอบกลับกลางๆ สุภาพ และถามย้ำประเด็นสำคัญให้ชัด`;
+    }
+
+    function saveInsightToNote(msgIdx) {
+      const msg = STATE.auntieMessages[msgIdx];
+      if (!msg || !msg.noteId) return;
+      const note = STATE.notes.find(n => n.id === msg.noteId);
+      if (note) {
+        note.decodedSummary = `${msg.npcName}: ${msg.text.split('\n')[0]}`;
+        saveProgress();
+        alert('บันทึกคำแปลลงสมุดโน้ตเรียบร้อยครับ!');
+        renderViewport();
+      }
+    }
+
+    // 4. FOLLOWER NOTEBOOK
+    function renderNotebook(vp) {
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>📓 สมุดโน้ตผู้ติดตาม</span>
+          <span style="font-size:11px;">คลังคำพูดชีวิตจริง</span>
+        </div>
+
+        <div class="rpg-card">
+          <div style="font-size:12px; font-weight:700; color:#fde68a; margin-bottom:6px;">
+            ✍️ จดคำพูดใหม่ (พ่อ / แม่ / ญาติ / ที่ทำงาน / คนคุย)
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+            <input type="text" id="noteWho" placeholder="ใครพูด (เช่น พ่อ, หัวหน้า)" />
+            <select id="noteRelation">
+              <option value="ครอบครัว">ครอบครัว</option>
+              <option value="ญาติผู้ใหญ่">ญาติผู้ใหญ่</option>
+              <option value="ที่ทำงาน">ที่ทำงาน</option>
+              <option value="เพื่อน / สังคม">เพื่อน / สังคม</option>
+              <option value="คนคุย / ความสัมพันธ์">คนคุย / ความสัมพันธ์</option>
+            </select>
+          </div>
+          <textarea id="noteQuote" rows="2" placeholder="คำพูดจริงที่เขาพูดหรือพิมพ์มา..."></textarea>
+          <input type="text" id="noteContext" style="margin-top:6px;" placeholder="บริบทสั้นๆ (เช่น พูดตอนกินข้าว)" />
+          <button class="btn-rpg btn-gold" style="width:100%; margin-top:8px;" onclick="addFollowerNote()">
+            ➕ บันทึกลงสมุดโน้ต
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          ${STATE.notes.map(n => `
+            <div class="rpg-card parchment">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <span style="font-weight:700; font-size:13px;">👤 ${escapeHtml(n.who)} (${escapeHtml(n.relation)})</span>
+                <button class="btn-rpg btn-dark btn-sm" onclick="deleteNote(${n.id})">ลบ</button>
+              </div>
+              <div style="background:#fffbeb; border-left:3px solid #d97706; padding:6px 8px; font-size:12.5px; margin-bottom:5px;">
+                "${escapeHtml(n.quote)}"
+              </div>
+              <div style="font-size:11px; color:#78350f; margin-bottom:6px;">บริบท: ${escapeHtml(n.context || '-')}</div>
+              ${n.decodedSummary ? `<div style="font-size:11px; background:#dcfce7; color:#166534; padding:4px 7px; border-radius:6px; margin-bottom:6px;">✅ ${escapeHtml(n.decodedSummary)}</div>` : ''}
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+                <button class="btn-rpg btn-gold btn-sm" onclick="sendNoteToAunties(${n.id}, 'decode')">
+                  🔍 ส่งให้ป้าแปลความหมาย
+                </button>
+                <button class="btn-rpg btn-blue btn-sm" onclick="sendNoteToAunties(${n.id}, 'chat')">
+                  💬 คุยปรึกษากับป้าๆ
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function addFollowerNote() {
+      const who = document.getElementById('noteWho').value.trim() || 'คนใกล้ตัว';
+      const relation = document.getElementById('noteRelation').value;
+      const quote = document.getElementById('noteQuote').value.trim();
+      const context = document.getElementById('noteContext').value.trim();
+      if (!quote) {
+        alert('กรุณาใส่คำพูดที่ต้องการบันทึกก่อนครับ');
+        return;
+      }
+      STATE.notes.unshift({
+        id: Date.now(),
+        who,
+        relation,
+        quote,
+        context,
+        decodedSummary: ''
+      });
+      saveProgress();
+      renderViewport();
+    }
+
+    function deleteNote(id) {
+      STATE.notes = STATE.notes.filter(n => n.id !== id);
+      saveProgress();
+      renderViewport();
+    }
+
+    function sendNoteToAunties(id, mode) {
+      const note = STATE.notes.find(n => n.id === id);
+      if (!note) return;
+      STATE.auntieMode = mode;
+      STATE.auntieContext = {
+        noteId: note.id,
+        relation: `${note.who} (${note.relation})`,
+        quote: note.quote
+      };
+      goScene('aunties');
+      if (mode === 'decode') {
+        setTimeout(() => sendAuntieMessage(note.quote, false), 80);
+      }
+    }
+
+    // 5. FORTUNE PAVILION
+    function renderFortune(vp) {
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>🔮 สำนักหมอดู (กระชับ เข้าใจง่าย)</span>
+          <span style="font-size:11px;">1 / 2 / 5 🪙</span>
+        </div>
+
+        <div class="npc-tabs" style="grid-template-columns:repeat(3,1fr);">
+          <div class="npc-tab ${STATE.fortuneMaster === 'luna' ? 'active' : ''}" onclick="setFortuneMaster('luna')">
+            <div>🌙 มาดามลูน่า</div>
+            <div style="font-size:10px;">ขูดไพ่ทาโรต์ & ราศี</div>
+          </div>
+          <div class="npc-tab ${STATE.fortuneMaster === 'kong' ? 'active' : ''}" onclick="setFortuneMaster('kong')">
+            <div>📿 อาจารย์คง</div>
+            <div style="font-size:10px;">โหราศาสตร์ไทย/มหาภูติ</div>
+          </div>
+          <div class="npc-tab ${STATE.fortuneMaster === 'long' ? 'active' : ''}" onclick="setFortuneMaster('long')">
+            <div>🐉 ซินแสหลง</div>
+            <div style="font-size:10px;">ศาสตร์จีน & ฮวงจุ้ย</div>
+          </div>
+        </div>
+
+        <div class="rpg-card">
+          <div style="font-size:12px; font-weight:700; color:#fde68a; margin-bottom:6px;">
+            เลือกระดับความละเอียด:
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; margin-bottom:8px;">
+            <button class="btn-rpg ${STATE.fortuneTier === 1 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(1)">1 🪙 สั้นกระชับ</button>
+            <button class="btn-rpg ${STATE.fortuneTier === 2 ? 'btn-gold' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(2)">2 🪙 เจาะจง</button>
+            <button class="btn-rpg ${STATE.fortuneTier === 5 ? 'btn-purple' : 'btn-dark'} btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="setFortuneTier(5)">5 🪙 เชิงลึก Pro</button>
+          </div>
+
+          <input type="text" id="fortuneQuestion" ${STATE.isBusy ? 'disabled' : ''} value="${escapeHtml(STATE.lastFortuneQuestion)}" placeholder="เรื่องที่อยากถาม (เช่น การงาน การเงิน การตัดสินใจ...)" />
+
+          ${STATE.fortuneMaster === 'luna' ? `
+            <div style="margin-top:8px;">
+              ${!STATE.fortunePaid ? `
+                <button class="btn-rpg btn-purple" style="width:100%;" ${STATE.isBusy ? 'disabled' : ''} onclick="payAndDealTarot()">
+                  🪙 จ่าย ${STATE.fortuneTier} Token เพื่อสับไพ่คว่ำหน้า
+                </button>
+              ` : `
+                <div style="font-size:11.5px; color:#fde68a; margin-bottom:6px; text-align:center;">
+                  ✨ แตะที่ไพ่คว่ำหน้าทีละใบเพื่อ "ขูดเปิดไพ่" (${STATE.tarotCards.filter(c=>c.revealed).length}/3 ใบ)
+                </div>
+                <div class="scratch-grid">
+                  ${STATE.tarotCards.map((card, i) => `
+                    <div class="tarot-slot ${card.revealed ? 'revealed' : ''}" onclick="scratchTarot(${i})">
+                      ${card.revealed
+                        ? `<div style="font-size:18px;">🃏</div>
+                           <div style="font-size:10.5px; font-weight:700; margin-top:4px;">${escapeHtml(card.name)}</div>
+                           <div style="font-size:9.5px; color:#92400e;">${card.rev ? '(กลับหัว)' : '(ตั้งตรง)'}</div>`
+                        : `<div style="font-size:20px;">✨</div>
+                           <div style="font-size:10.5px; color:#e9d5ff; margin-top:4px;">แตะขูดไพ่ #${i+1}</div>`
+                      }
+                    </div>
+                  `).join('')}
+                </div>
+              `}
+            </div>
+          ` : `
+            <button class="btn-rpg btn-gold" style="width:100%; margin-top:8px;" ${STATE.isBusy ? 'disabled' : ''} onclick="readEasternFortune()">
+              ${STATE.isBusy ? '⏳ กำลังเปิดคำทำนาย...' : `🔮 เปิดคำทำนาย (${STATE.fortuneTier} 🪙)`}
+            </button>
+          `}
+
+          ${STATE.isBusy && STATE.fortuneMaster === 'luna' ? `
+            <div style="margin-top:8px; font-size:12px; color:#fde68a; text-align:center;">⏳ กำลังอ่านหน้าไพ่ให้...</div>
+          ` : ''}
+
+          ${STATE.fortuneResult ? `
+            <div class="rpg-card parchment" style="margin-top:10px; font-size:12.5px; line-height:1.5; white-space:pre-line;">
+              ${escapeHtml(STATE.fortuneResult)}
+              ${!STATE.fortuneExpanded ? `
+                <div style="margin-top:8px;">
+                  <button class="btn-rpg btn-blue btn-sm" ${STATE.isBusy ? 'disabled' : ''} onclick="expandFortuneReading()">➕ ขยายความเพิ่มเติม</button>
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function setFortuneMaster(m) {
+      if (STATE.isBusy) return;
+      STATE.fortuneMaster = m;
+      STATE.fortunePaid = false;
+      STATE.fortuneResult = '';
+      STATE.fortuneExpanded = false;
+      renderViewport();
+    }
+
+    function setFortuneTier(t) {
+      if (STATE.isBusy) return;
+      STATE.fortuneTier = t;
+      STATE.fortunePaid = false;
+      STATE.fortuneResult = '';
+      STATE.fortuneExpanded = false;
+      renderViewport();
+    }
+
+    function payAndDealTarot() {
+      if (STATE.isBusy) return;
+      if (STATE.tokens < STATE.fortuneTier) {
+        alert('Token ไม่พอครับ');
+        return;
+      }
+      STATE.tokens -= STATE.fortuneTier;
+      updateHUD();
+
+      const qInput = document.getElementById('fortuneQuestion');
+      STATE.lastFortuneQuestion = qInput ? qInput.value.trim() : 'ภาพรวมชีวิตช่วงนี้';
+
+      const shuffled = shuffleArray(TAROT_DECK).slice(0, 3);
+      STATE.tarotCards = shuffled.map(c => ({
+        ...c,
+        rev: Math.random() < 0.35,
+        revealed: false
+      }));
+      STATE.fortunePaid = true;
+      STATE.fortuneResult = '';
+      STATE.fortuneExpanded = false;
+      renderViewport();
+    }
+
+    async function scratchTarot(idx) {
+      if (STATE.isBusy) return;
+      if (!STATE.tarotCards[idx] || STATE.tarotCards[idx].revealed) return;
+      STATE.tarotCards[idx].revealed = true;
+      renderViewport();
+
+      if (STATE.tarotCards.every(c => c.revealed)) {
+        STATE.isBusy = true;
+        renderViewport();
+
+        const q = STATE.lastFortuneQuestion || 'ภาพรวมชีวิตช่วงนี้';
+        const cardsDesc = STATE.tarotCards.map((c, i) => `ใบที่ ${i+1}: ${c.name} (${c.rev ? 'กลับหัว' : 'ตั้งตรง'})`).join(', ');
+        const conciseRule = STATE.fortuneTier >= 5
+          ? 'ตอบละเอียดครบทุกใบพร้อมคำแนะนำเชิงลึก'
+          : 'ตอบสั้น กระชับ เข้าใจง่าย แค่ 2-3 บรรทัด ไม่ร่ายยาว (ถ้าผู้เล่นอยากรู้เพิ่มจะกดปุ่มขยายความเอง)';
+
+        const aiReply = await callAdvisorAI({
+          roleName: 'มาดามลูน่า',
+          systemPrompt: `คุณคือมาดามลูน่า แม่หมอไพ่ทาโรต์และจักรราศี กติกา: ${conciseRule}`,
+          userPrompt: `คำถาม: ${q} | ไพ่ที่ขูดได้: ${cardsDesc} | ระดับ: ${STATE.fortuneTier} Token`,
+          tokenCost: STATE.fortuneTier
+        });
+
+        if (aiReply) {
+          STATE.fortuneResult = aiReply;
+        } else if (STATE.fortuneTier >= 5) {
+          STATE.fortuneResult =
+            `🌙 คำทำนายเชิงลึกจากมาดามลูน่า (5 🪙)\n` +
+            STATE.tarotCards.map((c, i) => `• ใบที่ ${i+1} ${c.name} ${c.rev ? '(กลับหัว)' : '(ตั้งตรง)'}: ${c.meaning}`).join('\n') +
+            `\n\nคำแนะนำ: วางจังหวะชีวิตให้เป็นขั้นเป็นตอน อย่าเร่งตัดสินใจในวันที่อารมณ์แกว่งครับ`;
+        } else {
+          const lead = STATE.tarotCards[0];
+          STATE.fortuneResult =
+            `🌙 มาดามลูน่า (${STATE.fortuneTier} 🪙): ไพ่หลัก ${lead.name} ${lead.rev ? '(กลับหัว)' : '(ตั้งตรง)'} บอกว่า "${lead.meaning}"\n` +
+            `• คำแนะนำสั้นๆ: ค่อยๆ เดินตามจังหวะตัวเอง อย่าเพิ่งกังวลล่วงหน้าเกินไป`;
+        }
+        STATE.fortuneExpanded = STATE.fortuneTier >= 5;
+        STATE.isBusy = false;
+        renderViewport();
+      }
+    }
+
+    async function readEasternFortune() {
+      if (STATE.isBusy) return;
+      if (STATE.tokens < STATE.fortuneTier) {
+        alert('Token ไม่พอครับ');
+        return;
+      }
+      STATE.tokens -= STATE.fortuneTier;
+      STATE.isBusy = true;
+      updateHUD();
+
+      const qInput = document.getElementById('fortuneQuestion');
+      const q = (qInput ? qInput.value.trim() : '') || 'ภาพรวมการงานและการเงิน';
+      STATE.lastFortuneQuestion = q;
+      const masterName = STATE.fortuneMaster === 'kong' ? 'อาจารย์คง (โหราศาสตร์ไทย/มหาภูติ)' : 'ซินแสหลง (ศาสตร์จีน/ฮวงจุ้ย)';
+      const conciseRule = STATE.fortuneTier >= 5
+        ? 'ตอบละเอียดครบถ้วน ชัดเจน เป็นระบบ'
+        : 'ตอบสั้น กระชับ เข้าใจง่าย แค่ 2-3 บรรทัด ไม่ร่ายยาว (ถ้าผู้เล่นอยากรู้เพิ่มจะกดปุ่มขยายความเอง)';
+
+      renderViewport();
+
+      const aiReply = await callAdvisorAI({
+        roleName: masterName,
+        systemPrompt: `คุณคือ ${masterName} กติกา: ${conciseRule}`,
+        userPrompt: `หัวข้อ: ${q} | ระดับ ${STATE.fortuneTier} Token`,
+        tokenCost: STATE.fortuneTier
+      });
+
+      if (aiReply) {
+        STATE.fortuneResult = aiReply;
+      } else if (STATE.fortuneTier >= 5) {
+        STATE.fortuneResult =
+          `📜 คำทำนายเชิงลึกจาก ${masterName} (5 🪙)\n` +
+          `• จังหวะชีวิต: ช่วงนี้เหมาะกับการวางแผนรอบคอบมากกว่าการเร่งรีบตัดสินใจใหญ่\n` +
+          `• การงาน/การเงิน: รายรับยังเดินหน้าได้ต่อเนื่อง แต่ควรกันสำรองไว้ส่วนหนึ่ง\n` +
+          `• เคล็ดเสริมดวง: จัดโต๊ะทำงานและพื้นที่พักผ่อนให้โปร่งโล่ง รับพลังงานใหม่ครับ`;
+      } else {
+        STATE.fortuneResult =
+          `🔮 ${masterName} (${STATE.fortuneTier} 🪙): ช่วงนี้จังหวะยังต้องเน้น "นิ่งและรอบคอบ" เป็นหลัก\n` +
+          `• คำแนะนำสั้นๆ: อย่าเพิ่งรับปากหรือลงมือเรื่องใหญ่แบบฉับพลัน รอดูจังหวะให้ชัดก่อน`;
+      }
+      STATE.fortuneExpanded = STATE.fortuneTier >= 5;
+      STATE.isBusy = false;
+      renderViewport();
+    }
+
+    async function expandFortuneReading() {
+      if (STATE.isBusy) return;
+      STATE.isBusy = true;
+      renderViewport();
+
+      const masterName =
+        STATE.fortuneMaster === 'luna' ? 'มาดามลูน่า' :
+        STATE.fortuneMaster === 'kong' ? 'อาจารย์คง' : 'ซินแสหลง';
+
+      const aiReply = await callAdvisorAI({
+        roleName: masterName,
+        systemPrompt: `คุณคือ ${masterName} ผู้ใช้ขอ "ขยายความเพิ่มเติม" จากคำทำนายสั้นๆ ก่อนหน้า จงอธิบายรายละเอียดเพิ่มแบบกระชับ 3 ข้อสั้นๆ อ่านง่าย`,
+        userPrompt: `ขยายความคำทำนายเรื่อง "${STATE.lastFortuneQuestion || 'ภาพรวมชีวิต'}" จากคำตอบก่อนหน้า:\n${STATE.fortuneResult}`,
+        tokenCost: 1
+      });
+
+      const extra = aiReply ||
+        `\n\n➕ ขยายความเพิ่มเติม:\n` +
+        `1. จุดที่ต้องระวัง: คำพูดหรือข้อเสนอที่ดูดีเกินไปในระยะสั้น ให้ตรวจสอบรายละเอียดก่อน\n` +
+        `2. จุดที่ได้เปรียบ: ความนิ่งและการคิดทบทวนก่อนตอบกลับจะช่วยรักษาแต้มต่อให้เรา\n` +
+        `3. สิ่งที่ควรทำวันนี้: เลือกทำเรื่องสำคัญที่สุดเพียง 1-2 อย่างให้จบแบบไม่ฝืนแรง`;
+
+      STATE.fortuneResult += extra;
+      STATE.fortuneExpanded = true;
+      STATE.isBusy = false;
+      renderViewport();
+    }
+
+    // 6. DEBT & BANKRUPTCY CLINIC (0 🪙 first question/day, 1 🪙 next)
+    function renderDebt(vp) {
+      const today = getTodayKey();
+      const freeAvailable = STATE.lastDebtFreeDate !== today;
+      const costLabel = freeAvailable ? 'คำถามแรกวันนี้ฟรี (0 🪙)' : '1 🪙 / ครั้ง';
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>🏥 คลินิกแก้หนี้ & กฎหมายล้มละลาย</span>
+          <span style="font-size:11px;">${costLabel}</span>
+        </div>
+
+        <div class="npc-tabs" style="grid-template-columns:repeat(3,1fr);">
+          <div class="npc-tab ${STATE.debtAdvisor === 'ek' ? 'active' : ''}" onclick="setDebtAdv('ek')">📊 คุณเอก (จัดตารางหนี้)</div>
+          <div class="npc-tab ${STATE.debtAdvisor === 'da' ? 'active' : ''}" onclick="setDebtAdv('da')">🤝 เจ๊ดา (เจรจาเจ้าหนี้)</div>
+          <div class="npc-tab ${STATE.debtAdvisor === 'pat' ? 'active' : ''}" onclick="setDebtAdv('pat')">⚖️ ทนายพัฒน์ (ล้มละลาย)</div>
+        </div>
+
+        <div class="chat-box" id="debtChatBox">
+          ${STATE.debtMessages.map(m => `
+            <div class="msg ${m.sender}">
+              ${m.sender === 'npc' ? `<div class="msg-head"><span>${escapeHtml(m.npcName)}</span></div>` : ''}
+              <div style="white-space:pre-line;">${escapeHtml(m.text)}</div>
+            </div>
+          `).join('')}
+          ${STATE.isBusy ? `<div class="msg npc" style="opacity:0.85;">⏳ กำลังเรียบเรียงแนวทางแก้หนี้ให้...</div>` : ''}
+        </div>
+
+        <div class="input-row">
+          <input type="text" id="debtInput" ${STATE.isBusy ? 'disabled' : ''} placeholder="เล่าสถานการณ์หนี้หรือข้อสงสัยกฎหมายสั้นๆ..." />
+          <button class="btn-rpg btn-gold" ${STATE.isBusy ? 'disabled' : ''} onclick="sendDebtMsg()">${STATE.isBusy ? '...' : 'ส่ง'}</button>
+        </div>
+      `;
+    }
+
+    function setDebtAdv(adv) {
+      if (STATE.isBusy) return;
+      STATE.debtAdvisor = adv;
+      renderViewport();
+    }
+
+    async function sendDebtMsg() {
+      if (STATE.isBusy) return;
+      const inp = document.getElementById('debtInput');
+      const txt = inp ? inp.value.trim() : '';
+      if (!txt) return;
+
+      const today = getTodayKey();
+      if (STATE.lastDebtFreeDate === today) {
+        if (STATE.tokens < 1) {
+          alert('Token หมดแล้วครับ แวะเติมหรือกู้ฉุกเฉินได้ที่หน้า บำรุงเมือง & เหรียญ');
+          return;
+        }
+        STATE.tokens -= 1;
+      } else {
+        STATE.lastDebtFreeDate = today;
+      }
+
+      inp.value = '';
+      STATE.isBusy = true;
+      STATE.debtMessages.push({ sender: 'user', text: txt });
+      updateHUD();
+      renderViewport();
+
+      const names = {
+        ek: 'คุณเอก (นักวางแผนหนี้)',
+        da: 'เจ๊ดา (ผู้เชี่ยวชาญเจรจาหนี้)',
+        pat: 'ทนายพัฒน์ (ที่ปรึกษากฎหมายล้มละลาย)'
+      };
+      const npcName = names[STATE.debtAdvisor];
+
+      const aiReply = await callAdvisorAI({
+        roleName: npcName,
+        systemPrompt: `คุณคือ ${npcName} ให้คำปรึกษาเรื่องการจัดการหนี้ ปรับโครงสร้างหนี้ หรือคดีล้มละลายอย่างสุภาพ ชัดเจน และกระชับเป็นข้อๆ`,
+        userPrompt: txt,
+        tokenCost: 1
+      });
+
+      const reply = aiReply ||
+        `แนวทางเบื้องต้นจาก ${npcName}:\n1. แยกหนี้ดอกเบี้ยสูงออกจากหนี้ในระบบก่อน เพื่อหยุดดอกเบี้ยบานปลาย\n2. อย่ากู้หนี้ใหม่มาโปะหนี้เก่าที่ดอกแพงกว่า ให้ติดต่อขอปรับโครงสร้างหรือคลินิกแก้หนี้เป็นหลักครับ`;
+
+      STATE.debtMessages.push({ sender: 'npc', npcName, text: reply });
+      STATE.isBusy = false;
+      renderViewport();
+    }
+
+    // 7. GRANDPA ERB & SACRED BANYAN TREE
+    function renderBanyan(vp) {
+      const blessedToday = STATE.lastBanyanBlessDate === getTodayKey();
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>🌳 ศาลเจ้าที่ & ต้นไทรศักดิ์สิทธิ์</span>
+          <span style="font-size:11px;">ตาเอิบ</span>
+        </div>
+
+        <div class="rpg-card parchment">
+          <div style="font-weight:700; font-size:13px; color:#166534; margin-bottom:4px;">
+            👴 ตาเอิบ: "แวะพักเหนื่อยใต้ร่มไทรก่อนสิลูก วันนี้อยากขอพรหรือลองขูดแป้งดูเลขล่ะ?"
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px;">
+            <button class="btn-rpg btn-green" ${blessedToday ? 'disabled' : ''} onclick="banyanBless()">
+              ${blessedToday ? '✅ ขอพรวันนี้แล้ว' : '🙏 จุดธูปขอพร (ฟรี/วัน)'}
+            </button>
+            <button class="btn-rpg btn-gold" onclick="banyanScratch()">
+              ✨ โรยแป้งขูดเลข (1 🪙)
+            </button>
+          </div>
+          ${STATE.banyanResult ? `
+            <div style="margin-top:10px; background:#fffbeb; border:2px solid #d97706; border-radius:8px; padding:9px; font-size:12.5px; line-height:1.5;">
+              ${escapeHtml(STATE.banyanResult)}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function banyanBless() {
+      const today = getTodayKey();
+      if (STATE.lastBanyanBlessDate === today) return;
+      const blessings = [
+        'ตาเอิบยิ้มให้: "ขอให้เรื่องที่หนักใจเบาบางลง เจอคนพูดจาจริงใจไม่ซับซ้อนนะลูก" (+5% พลังใจ)',
+        'ตาเอิบให้พร: "จังหวะดีๆ กำลังเดินทางมาหา ขอให้มีสติและสุขภาพแข็งแรงทุกวัน" (+5% พลังใจ)'
+      ];
+      STATE.lastBanyanBlessDate = today;
+      STATE.mood = Math.min(100, STATE.mood + 5);
+      STATE.banyanResult = blessings[Math.floor(Math.random() * blessings.length)];
+      updateHUD();
+      renderViewport();
+    }
+
+    function banyanScratch() {
+      if (STATE.tokens < 1) {
+        alert('Token ไม่พอครับ');
+        return;
+      }
+      STATE.tokens -= 1;
+      updateHUD();
+      const twoDigit = String(Math.floor(Math.random() * 90) + 10);
+      const threeDigit = String(Math.floor(Math.random() * 900) + 100);
+      STATE.banyanResult = `ตาเอิบส่องแป้งที่โคนต้นไทรแล้วกระซิบ: "เห็นลางๆ เป็นเลข ${twoDigit} กับ ${threeDigit} นะลูก เสี่ยงโชคพอหอมปากหอมคอก็พอ"`;
+      renderViewport();
+    }
+
+    // 8. MOOD ZONE
+    function renderMoodZone(vp) {
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>🌤️ โซนปรับอารมณ์</span>
+          <span style="font-size:11px;">พลังใจ ${STATE.mood}%</span>
+        </div>
+        <div class="rpg-card">
+          <div style="font-size:12.5px; margin-bottom:8px;">เลือกสไตล์การปรับพลังใจตอนนี้:</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn-rpg btn-green" onclick="boostMood('warm')">🧸 คุณอุ่นฮีลใจ (+8%)</button>
+            <button class="btn-rpg btn-purple" onclick="boostMood('slap')">⚡ เจ๊ฟาดเรียกสติ (+10%)</button>
+          </div>
+          <div id="moodZoneMsg" style="margin-top:10px; font-size:12.5px; color:#fde68a;"></div>
+        </div>
+      `;
+    }
+
+    function boostMood(type) {
+      if (type === 'warm') {
+        STATE.mood = Math.min(100, STATE.mood + 8);
+        updateHUD();
+        document.getElementById('moodZoneMsg').textContent = '🧸 คุณอุ่น: "วันนี้เธอทำเต็มที่แล้วนะ ไม่ต้องแบกความคาดหวังของทุกคนไว้คนเดียว พักหายใจลึกๆ สักครู่จ้ะ"';
+      } else {
+        STATE.mood = Math.min(100, STATE.mood + 10);
+        updateHUD();
+        document.getElementById('moodZoneMsg').textContent = '⚡ เจ๊ฟาด: "ตื่นค่ะ! ใครพูดไม่เข้าหูก็ปล่อยผ่าน อย่าเอาคำพูดคนอื่นมาทำลายวันดีๆ ของตัวเอง ลุยต่อ!"';
+      }
+    }
+
+    // 9. TOWN DONATION & EMERGENCY LOAN SHOP
+    function renderShop(vp) {
+      const town = getTownLevel();
+      vp.innerHTML = `
+        <div class="section-banner">
+          <span>🏛️ บำรุงเมือง & จัดการ Token</span>
+          <span style="font-size:11px;">คงเหลือ ${STATE.tokens} 🪙</span>
+        </div>
+
+        <div class="rpg-card parchment">
+          <div style="font-weight:700; font-size:13.5px; color:#92400e; margin-bottom:4px;">
+            🏛️ บริจาค Token บำรุงเมืองแห่งการฮิวใจ
+          </div>
+          <div style="font-size:12px; margin-bottom:8px;">
+            ระดับเมืองปัจจุบัน: <b>Lv.${town.lv} (${escapeHtml(town.title)})</b> • ยอดบริจาคสะสม ${STATE.donatedTotal} 🪙
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px;">
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(1)">บริจาค 1 🪙</button>
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(3)">บริจาค 3 🪙</button>
+            <button class="btn-rpg btn-gold btn-sm" onclick="donateTown(5)">บริจาค 5 🪙</button>
+          </div>
+        </div>
+
+        <div class="rpg-card">
+          <div style="font-weight:700; font-size:13px; color:#fde68a; margin-bottom:4px;">
+            💼 ทางเลือกฉุกเฉินเมื่อ Token หมด (จำลองบทเรียนการกู้)
+          </div>
+          <div style="font-size:11.5px; color:#cbd5e1; margin-bottom:8px;">
+            เลือกกู้เพิ่ม Token ได้เมื่อเหรียญหมด แต่ระวังผลกระทบต่อพลังใจนะ!
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <button class="btn-rpg btn-blue btn-sm" onclick="emergencyLoan('white')">
+              🕊️ เฮียสายขาว (+5 🪙 / -3% ใจ)
+            </button>
+            <button class="btn-rpg btn-dark btn-sm" style="border-color:#ef4444; color:#fca5a5;" onclick="emergencyLoan('black')">
+              🦈 เฮียสายดำ (+10 🪙 / -18% ใจ)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function emergencyLoan(type) {
+      if (type === 'white') {
+        STATE.tokens += 5;
+        STATE.mood = Math.max(0, STATE.mood - 3);
+        alert('เฮียสายขาว: "เอาไปใช้ 5 Token ก่อนนะ ค่อยๆ วางแผนใช้ให้คุ้มล่ะ"');
+      } else {
+        STATE.tokens += 10;
+        STATE.mood = Math.max(0, STATE.mood - 18);
+        alert('เฮียสายดำ: "รับไป 10 Token แต่จำไว้ว่าของฟรีไม่มีในโลก พลังใจลดฮวบ!"');
+      }
+      updateHUD();
+      renderViewport();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // Boot App
+    updateHUD();
+    renderViewport();
+  </script>
+</body>
+</html>
