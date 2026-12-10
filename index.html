@@ -406,6 +406,11 @@
       grid-template-columns: repeat(4, 1fr);
       gap: 5px;
     }
+    .npc-tabs-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
     .npc-tabs-5 {
       display: flex;
       gap: 6px;
@@ -417,19 +422,19 @@
       flex: 0 0 auto;
       min-width: 76px;
       padding: 6px 6px;
+      white-space: nowrap;
     }
     .npc-tab {
       background: #1b2842;
       border: 2px solid #4c6496;
       box-shadow: 0 3px 0 var(--ink-dark);
       border-radius: 9px;
-      padding: 6px 3px;
+      padding: 6px 4px;
       text-align: center;
       cursor: pointer;
       color: var(--text-muted);
       font-size: 10.5px;
       transition: transform 0.08s ease;
-      white-space: nowrap;
     }
     .npc-tab:active { transform: translateY(2px); }
     .npc-tab.active {
@@ -656,21 +661,30 @@
     const STORAGE_KEY = "heal_town_save_v1";
 
     const SCENE_ASSETS = {
-      welcome: { src: "./assets/REFF5A2005.jpg", icon: "🧚‍♀️", title: "เริ่มต้นการเดินทาง • นางฟ้าแนะนำเมือง" },
-      map: { src: "./assets/4xjpgx2ebfb1.jpg", icon: "🗺️", title: "แผนที่เมือง Pixel Advisor Town" },
-      aunties: { src: "./assets/16893706560481491337.jpg", icon: "👵", title: "กลุ่มป้าข้างบ้าน • ความรัก & จิตวิทยา" },
-      fortune: { src: "./assets/REFBDDF001.jpg", icon: "🔮", title: "สำนักหมอดู • รวม 3 ศาสตร์พยากรณ์" },
-      debt: { src: "./assets/e81326e9-25d7-5c57-b58a-50b8dddfcf33.jpg", icon: "🏥", title: "คลินิกแก้หนี้ • ศูนย์แก้หนี้ & ทางรอดวิกฤต" },
-      mood: { src: "./assets/81a2c105fac4.jpg", icon: "🌤️", title: "โซนปรับอารมณ์ • สายฮีลใจ vs สายด่า" },
-      loan: { src: "./assets/0e936f2d5ebf.jpg", icon: "💼", title: "ซอยเฮียเงินกู้ • กู้ยืม Token ฉุกเฉิน" },
-      banyan: { src: "./assets/628c2234a0c1.jpg", icon: "🌳", title: "ศาลเจ้าที่ & ต้นไทรศักดิ์สิทธิ์" },
-      notebook: { src: "./assets/4ad41a-0-new_version.jpg", icon: "📓", title: "สมุดโน้ตผู้ติดตาม • บันทึกคำพูดคนรอบตัว" },
-      townhall: { src: "./assets/REF7914003.jpg", icon: "🏛️", title: "ศาลากลาง • วิเคราะห์ภาพรวมทุกมิติ" }
+      welcome: { base: "./assets/REFF5A2005", icon: "🧚‍♀️", title: "เริ่มต้นการเดินทาง • นางฟ้าแนะนำเมือง" },
+      map: { base: "./assets/4xjpgx2ebfb1", icon: "🗺️", title: "แผนที่เมือง Pixel Advisor Town" },
+      aunties: { base: "./assets/16893706560481491337", icon: "👵", title: "กลุ่มป้าข้างบ้าน • ความรัก & จิตวิทยา" },
+      fortune: { base: "./assets/REFBDDF001", icon: "🔮", title: "สำนักหมอดู • รวม 3 ศาสตร์พยากรณ์" },
+      debt: { base: "./assets/e81326e9-25d7-5c57-b58a-50b8dddfcf33", icon: "🏥", title: "คลินิกแก้หนี้ • ศูนย์แก้หนี้ & ทางรอดวิกฤต" },
+      mood: { base: "./assets/81a2c105fac4", icon: "🌤️", title: "โซนปรับอารมณ์ • สายฮีลใจ vs สายด่า" },
+      loan: { base: "./assets/0e936f2d5ebf", icon: "💼", title: "ซอยเฮียเงินกู้ • กู้ยืม Token ฉุกเฉิน" },
+      banyan: { base: "./assets/628c2234a0c1", icon: "🌳", title: "ศาลเจ้าที่ & ต้นไทรศักดิ์สิทธิ์" },
+      notebook: { base: "./assets/4ad41a-0-new_version", icon: "📓", title: "สมุดโน้ตผู้ติดตาม • บันทึกคำพูดคนรอบตัว" },
+      townhall: { base: "./assets/REF7914003", icon: "🏛️", title: "ศาลากลาง • วิเคราะห์ภาพรวมทุกมิติ" }
     };
 
     const brokenImages = new Set();
 
     function handleSceneImgError(sceneKey, imgEl, fallbackId) {
+      const asset = SCENE_ASSETS[sceneKey];
+      const triedJpeg = imgEl && imgEl.dataset && imgEl.dataset.triedJpeg === '1';
+
+      if (asset && asset.base && !triedJpeg) {
+        imgEl.dataset.triedJpeg = '1';
+        imgEl.src = `${asset.base}.jpeg`;
+        return;
+      }
+
       brokenImages.add(sceneKey);
       if (imgEl) imgEl.style.display = 'none';
       const fb = document.getElementById(fallbackId);
@@ -678,15 +692,17 @@
     }
 
     function renderSceneStage({ sceneKey, hotspotsHtml = '' }) {
-      const asset = SCENE_ASSETS[sceneKey] || { src: '', icon: '🖼️', title: sceneKey };
+      const asset = SCENE_ASSETS[sceneKey] || { base: '', icon: '🖼️', title: sceneKey };
+      const primarySrc = asset.base ? `${asset.base}.jpg` : '';
       const fallbackId = `fb-${sceneKey}`;
-      const isBroken = !asset.src || brokenImages.has(sceneKey);
+      const isBroken = !primarySrc || brokenImages.has(sceneKey);
 
       return `
         <div class="scene-stage">
           <img
             class="scene-img"
-            src="${escapeHtml(asset.src)}"
+            src="${escapeHtml(primarySrc)}"
+            data-tried-jpeg="0"
             alt="${escapeHtml(asset.title)}"
             style="display:${isBroken ? 'none' : 'block'};"
             onload="this.style.display='block'; var fb=document.getElementById('${fallbackId}'); if(fb) fb.style.display='none';"
@@ -695,7 +711,7 @@
           <div id="${fallbackId}" class="scene-fallback-box" style="display:${isBroken ? 'flex' : 'none'};">
             <div class="scene-fallback-icon">${asset.icon}</div>
             <div class="scene-fallback-title">${escapeHtml(asset.title)}</div>
-            <div class="scene-fallback-path">รอไฟล์ภาพ: ${escapeHtml(asset.src)}</div>
+            <div class="scene-fallback-path">รอไฟล์ภาพ: ${escapeHtml(asset.base)}.jpg หรือ .jpeg</div>
           </div>
           ${hotspotsHtml}
         </div>
@@ -1679,18 +1695,18 @@
 
         ${renderSceneStage({ sceneKey: 'fortune' })}
 
-        <div class="npc-tabs" style="grid-template-columns:repeat(3,1fr);">
+        <div class="npc-tabs-3">
           <div class="npc-tab ${STATE.fortuneMaster === 'luna' ? 'active' : ''}" onclick="setFortuneMaster('luna')">
             <div>🌙 มาดามลูน่า</div>
-            <div style="font-size:10px;">ขูดไพ่ทาโรต์ & ราศี</div>
+            <div style="font-size:9.5px;">ไพ่ทาโรต์ & ราศี</div>
           </div>
           <div class="npc-tab ${STATE.fortuneMaster === 'kong' ? 'active' : ''}" onclick="setFortuneMaster('kong')">
             <div>📿 อาจารย์คง</div>
-            <div style="font-size:10px;">โหราศาสตร์ไทย/มหาภูติ</div>
+            <div style="font-size:9.5px;">โหราศาสตร์ไทย</div>
           </div>
           <div class="npc-tab ${STATE.fortuneMaster === 'long' ? 'active' : ''}" onclick="setFortuneMaster('long')">
             <div>🐉 ซินแสหลง</div>
-            <div style="font-size:10px;">ศาสตร์จีน & ฮวงจุ้ย</div>
+            <div style="font-size:9.5px;">ศาสตร์จีน & ฮวงจุ้ย</div>
           </div>
         </div>
 
